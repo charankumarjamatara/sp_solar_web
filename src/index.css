@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --color-brand-navy: #001735;
+  --color-brand-navy-dark: #001126;
+  --color-brand-gold: #DDA746;
+  --color-brand-gold-light: #F2C66D;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-bg: #F5F6F8;
+  --color-brand-text-primary: #001735;
+  --color-brand-text-secondary: #667085;
+  --color-brand-border: #EAECF0;
+  --color-brand-success: #16A34A;
+  --color-brand-warning: #D97706;
+  --color-brand-danger: #DC2626;
+  --color-brand-info: #0284C7;
+}
+
+:root {
+  --brand-navy: #001735;
+  --brand-navy-dark: #001126;
+  --brand-gold: #DDA746;
+  --brand-gold-light: #F2C66D;
+  --brand-surface: #FFFFFF;
+  --brand-bg: #F5F6F8;
+  --brand-text-primary: #001735;
+  --brand-text-secondary: #667085;
+  --brand-border: #EAECF0;
+  --brand-success: #16A34A;
+  --brand-warning: #D97706;
+  --brand-danger: #DC2626;
+  --brand-info: #0284C7;
+  --shadow-card: 0 2px 12px rgba(0, 23, 53, 0.045);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: var(--brand-bg);
+  color: var(--brand-text-primary);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle scrollbar for tables & drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d0d5dd;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #98a2b3;
+}
