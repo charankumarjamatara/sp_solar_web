@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -8,14 +8,10 @@ import { KpiCard } from '../../components/ui/KpiCard';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
-  FileCheck,
-  Clock,
   CheckCircle2,
   AlertCircle,
   Search,
   RotateCcw,
-  Wrench,
-  Briefcase,
   ExternalLink,
   Eye,
   X,
@@ -25,9 +21,7 @@ import {
   ImageIcon,
   Ticket as TicketIcon,
   Target,
-  BarChart3,
 } from 'lucide-react';
-import { ReportsAnalyticsSection } from '../../components/admin/ReportsAnalyticsSection';
 import { useReports } from '../../context/useReports';
 import { useTickets } from '../../context/useTickets';
 import { useLeads } from '../../context/useLeads';
@@ -58,25 +52,9 @@ function isImageMimeOrUri(mimeType?: string, uri?: string): boolean {
 
 export const AdminReportsPage: React.FC = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { reports, approveReport, requestChanges } = useReports();
   const { tickets } = useTickets();
   const { leads } = useLeads();
-
-  const [activeTab, setActiveTab] = useState<'analytics' | 'daily_reports'>(() =>
-    searchParams.get('tab') === 'daily_reports' ? 'daily_reports' : 'analytics'
-  );
-
-  const handleTabChange = (tab: 'analytics' | 'daily_reports') => {
-    setActiveTab(tab);
-    const next = new URLSearchParams(searchParams);
-    if (tab === 'daily_reports') {
-      next.set('tab', 'daily_reports');
-    } else {
-      next.delete('tab');
-    }
-    setSearchParams(next, { replace: true });
-  };
 
   // Search, filter, date selection, and sort state
   const [searchQuery, setSearchQuery] = useState('');
@@ -360,44 +338,10 @@ export const AdminReportsPage: React.FC = () => {
 
       {/* Page Header */}
       <PageHeader
-        title="Reports"
-        description="View service reports and daily work updates from your team"
-        actions={
-          <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[#EAECF0]">
-            <button
-              type="button"
-              onClick={() => handleTabChange('analytics')}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-                activeTab === 'analytics'
-                  ? 'bg-[#001735] text-white shadow-xs'
-                  : 'text-[#667085] hover:text-[#001735]'
-              )}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              Analytics
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTabChange('daily_reports')}
-              className={cn(
-                'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
-                activeTab === 'daily_reports'
-                  ? 'bg-[#001735] text-white shadow-xs'
-                  : 'text-[#667085] hover:text-[#001735]'
-              )}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              Daily Reports
-            </button>
-          </div>
-        }
+        title="Daily Reports"
+        description="Review daily work reports from your team"
       />
 
-      {activeTab === 'analytics' ? (
-        <ReportsAnalyticsSection />
-      ) : (
-        <>
       {/* 4 Compact Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
@@ -408,28 +352,24 @@ export const AdminReportsPage: React.FC = () => {
               ? 'All reports submitted'
               : `Logged on ${formatDate(dateFilter)}`
           }
-          icon={<FileText className="w-[18px] h-[18px]" />}
           accentColor="navy"
         />
         <KpiCard
           title="Pending Review"
           value={pendingReviewCount}
           subtitle="Awaiting admin decision"
-          icon={<Clock className="w-[18px] h-[18px]" />}
           accentColor="warning"
         />
         <KpiCard
           title="Approved"
           value={approvedCount}
           subtitle="Verified and signed off"
-          icon={<FileCheck className="w-[18px] h-[18px]" />}
           accentColor="success"
         />
         <KpiCard
           title="Changes Requested"
           value={changesRequestedCount}
           subtitle="Returned with feedback"
-          icon={<AlertCircle className="w-[18px] h-[18px]" />}
           accentColor="danger"
         />
       </div>
@@ -632,19 +572,16 @@ export const AdminReportsPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="hidden md:block">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-xs font-semibold text-[#667085]">
-                    <th className="py-3.5 px-4 whitespace-nowrap">Report ID</th>
-                    <th className="py-3.5 px-4">Employee</th>
-                    <th className="py-3.5 px-3">Role</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Report Date</th>
-                    <th className="py-3.5 px-4">Activities Summary</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Jobs / Hours</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Work Outcome</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Review Status</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3.5 px-4 w-[12%] whitespace-nowrap">Report ID</th>
+                    <th className="py-3.5 px-3 w-[18%]">Employee</th>
+                    <th className="py-3.5 px-3 w-[13%] whitespace-nowrap">Report Date</th>
+                    <th className="py-3.5 px-3 w-[32%]">Work Summary</th>
+                    <th className="py-3.5 px-3 w-[14%] whitespace-nowrap">Review Status</th>
+                    <th className="py-3.5 px-4 w-[11%] text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -662,33 +599,13 @@ export const AdminReportsPage: React.FC = () => {
                       </td>
 
                       {/* Employee */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-[#001735] text-[#F2C66D] font-bold text-xs flex items-center justify-center shrink-0">
-                            {report.employeeName.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="font-semibold text-[#001735]">
-                              {report.employeeName}
-                            </div>
-                            <div className="text-[11px] text-[#667085]">
-                              {report.employeeId}
-                            </div>
-                          </div>
+                      <td className="py-3.5 px-3">
+                        <div className="font-semibold text-[#001735] truncate">
+                          {report.employeeName}
                         </div>
-                      </td>
-
-                      {/* Role */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        {report.employeeRole === 'technician' ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#001735] bg-[#001735]/[0.05] px-2.5 py-0.5 rounded-full">
-                            <Wrench className="w-3 h-3 text-[#DDA746]" /> Technician
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0369A1] bg-[#EFF8FF] px-2.5 py-0.5 rounded-full">
-                            <Briefcase className="w-3 h-3 text-[#0369A1]" /> Salesperson
-                          </span>
-                        )}
+                        <div className="text-[11px] text-[#667085] truncate">
+                          {report.employeeId}
+                        </div>
                       </td>
 
                       {/* Report Date */}
@@ -696,44 +613,25 @@ export const AdminReportsPage: React.FC = () => {
                         {formatDate(report.date)}
                       </td>
 
-                      {/* Activities Summary */}
-                      <td className="py-3.5 px-4 max-w-xs">
+                      {/* Work Summary */}
+                      <td className="py-3.5 px-3">
                         <p className="text-xs text-[#475467] truncate" title={report.activitiesSummary}>
                           {report.activitiesSummary}
                         </p>
                       </td>
 
-                      {/* Jobs / Hours */}
-                      <td className="py-3.5 px-3 text-xs text-[#667085] whitespace-nowrap">
-                        {report.totalJobsCompleted != null || report.hoursSpent != null ? (
-                          <span>
-                            {report.totalJobsCompleted != null ? `${report.totalJobsCompleted} jobs` : '—'}
-                            {' · '}
-                            {report.hoursSpent != null ? `${report.hoursSpent}h` : '—'}
-                          </span>
-                        ) : (
-                          report.submissionTime
-                        )}
-                      </td>
-
-                      {/* Technician Work Outcome (distinct from Admin review status) */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        {renderWorkOutcomeBadge(report.workOutcomeStatus)}
-                      </td>
-
-                      {/* Admin Review Status Badge */}
+                      {/* Review Status */}
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         {renderReportStatusBadge(report.status)}
                       </td>
 
-                      {/* Actions */}
+                      {/* Action */}
                       <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <Button
                           variant={report.status === 'submitted' ? 'primary' : 'outline'}
                           size="sm"
                           onClick={() => setSelectedReportId(report.id)}
                           className="h-8 px-3 text-xs"
-                          icon={<Eye className="w-3.5 h-3.5" />}
                         >
                           {report.status === 'submitted' ? 'Review' : 'View'}
                         </Button>
@@ -746,8 +644,6 @@ export const AdminReportsPage: React.FC = () => {
           </>
         )}
       </Card>
-        </>
-      )}
 
       {/* Report Details Slide-over Drawer */}
       {activeSelectedReport && (

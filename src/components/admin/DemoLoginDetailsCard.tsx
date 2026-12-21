@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, Eye, EyeOff, Edit2, KeyRound } from 'lucide-react';
+import { Copy, Check, Eye, EyeOff } from 'lucide-react';
 import type { DemoLoginDetails } from '../../types';
 import { Button } from '../ui/Button';
 import { cn } from '../../utils/cn';
@@ -67,8 +67,7 @@ export const DemoLoginDetailsCard: React.FC<DemoLoginDetailsCardProps> = ({
   return (
     <div className="bg-white rounded-xl p-4 border border-[#E4E7EC] space-y-3 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-semibold text-[#001735]">
-          <KeyRound className="w-3.5 h-3.5 text-[#DDA746]" />
+        <div className="flex items-center gap-2 font-semibold text-[#001735]">
           <span>Login Details</span>
           <span className="text-[10px] font-medium text-[#667085] bg-[#F5F6F8] border border-[#EAECF0] px-2 py-0.5 rounded-full">
             Demo Only
@@ -78,9 +77,8 @@ export const DemoLoginDetailsCard: React.FC<DemoLoginDetailsCardProps> = ({
           <button
             type="button"
             onClick={handleOpenEdit}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] cursor-pointer"
+            className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] cursor-pointer"
           >
-            <Edit2 className="w-3 h-3" />
             {hasCredentials ? 'Edit' : 'Add'}
           </button>
         )}
@@ -156,7 +154,7 @@ export const DemoLoginDetailsCard: React.FC<DemoLoginDetailsCardProps> = ({
           </div>
         ) : (
           <div className="p-3 rounded-lg border border-dashed border-[#EAECF0] bg-[#F5F6F8] text-center text-[#667085]">
-            No login details assigned for this {entityLabel}.
+            Not assigned
           </div>
         )
       ) : (

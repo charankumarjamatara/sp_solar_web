@@ -4,7 +4,6 @@ import {
   Search,
   RotateCcw,
   Plus,
-  Eye,
   UserCheck,
   CheckCircle2,
   Clock,
@@ -652,18 +651,17 @@ export const AdminTicketsPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse text-[13px]">
+            <div className="hidden md:block">
+              <table className="w-full text-left border-collapse text-[13px] table-fixed">
                 <thead>
                   <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
-                    <th className="py-3.5 px-4 whitespace-nowrap">Ticket ID</th>
-                    <th className="py-3.5 px-4">Customer</th>
-                    <th className="py-3.5 px-4">Issue</th>
-                    <th className="py-3.5 px-3">Priority</th>
-                    <th className="py-3.5 px-3">Status</th>
-                    <th className="py-3.5 px-4 whitespace-nowrap">Assigned Technician</th>
-                    <th className="py-3.5 px-4 whitespace-nowrap">Date</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3.5 px-4 w-[10%] whitespace-nowrap">Ticket ID</th>
+                    <th className="py-3.5 px-3 w-[17%]">Customer</th>
+                    <th className="py-3.5 px-3 w-[23%]">Issue</th>
+                    <th className="py-3.5 px-3 w-[14%]">Status</th>
+                    <th className="py-3.5 px-3 w-[16%] whitespace-nowrap">Assigned Technician</th>
+                    <th className="py-3.5 px-3 w-[10%] whitespace-nowrap">Date</th>
+                    <th className="py-3.5 px-4 w-[10%] text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5]">
@@ -683,28 +681,20 @@ export const AdminTicketsPage: React.FC = () => {
                       </td>
 
                       {/* Customer */}
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#172033] line-clamp-1">
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-[#172033] truncate">
                           {ticket.customerName}
                         </div>
-                        <div className="text-[11px] text-[#667085] truncate">
-                          {ticket.customerPhone}
-                        </div>
                       </td>
 
-                      {/* Issue & Category */}
-                      <td className="py-3 px-4">
-                        <div className="font-medium text-[#172033] line-clamp-1">
+                      {/* Issue */}
+                      <td className="py-3 px-3">
+                        <div
+                          className="font-medium text-[#475467] truncate"
+                          title={ticket.issue || ticket.title}
+                        >
                           {ticket.issue || ticket.title}
                         </div>
-                        <div className="mt-0.5">
-                          {renderCategoryBadge(ticket.category)}
-                        </div>
-                      </td>
-
-                      {/* Priority */}
-                      <td className="py-3 px-3 whitespace-nowrap">
-                        {renderPriorityBadge(ticket.priority)}
                       </td>
 
                       {/* Status */}
@@ -713,80 +703,36 @@ export const AdminTicketsPage: React.FC = () => {
                       </td>
 
                       {/* Assigned Technician */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 whitespace-nowrap">
                         {isUnassigned ? (
                           <span className="inline-flex items-center text-[11px] font-semibold text-[#B91C1C] bg-[#FEF3F2] px-2.5 py-0.5 rounded-full border border-[#FECACA]">
                             Unassigned
                           </span>
                         ) : (
-                          <div className="flex items-center gap-2 font-medium text-[#001735]">
-                            <div className="w-6 h-6 rounded-full bg-[#001735] text-[#F2C66D] font-bold text-[10px] flex items-center justify-center shrink-0">
-                              {ticket.assignedTechnician?.charAt(0)}
-                            </div>
-                            <span>{ticket.assignedTechnician}</span>
-                          </div>
+                          <span className="font-medium text-[#001735] truncate block">
+                            {ticket.assignedTechnician}
+                          </span>
                         )}
                       </td>
 
                       {/* Date */}
-                      <td className="py-3.5 px-4 text-[#667085] whitespace-nowrap">
+                      <td className="py-3 px-3 text-xs text-[#667085] whitespace-nowrap">
                         {formatDate(ticket.createdAt)}
                       </td>
 
-                      {/* Actions */}
+                      {/* Action */}
                       <td
-                        className="py-3.5 px-4 text-right whitespace-nowrap"
+                        className="py-3 px-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Review Action button for Awaiting Review tickets */}
-                          {ticket.status === 'awaiting_review' && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setReviewModalTicket(ticket);
-                                setIsRevisionMode(false);
-                              }}
-                              className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#FFF8EB] hover:bg-[#FEE4A6] text-[#9A6B16] border border-[#F2C66D]/70 transition-colors cursor-pointer"
-                              title="Review technician evidence and approve"
-                            >
-                              Review
-                            </button>
-                          )}
-
-                          {/* Quick Assign / Reassign button */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAssignModalTicket(ticket);
-                              setSelectedTechForAssign(
-                                ticket.assignedTechnician && ticket.assignedTechnician !== 'Unassigned'
-                                  ? ticket.assignedTechnician
-                                  : ''
-                              );
-                            }}
-                            className={cn(
-                              'px-2.5 py-1 text-[11px] font-semibold rounded-lg border transition-colors cursor-pointer',
-                              isUnassigned
-                                ? 'bg-[#F2C66D] hover:bg-[#DDA746] text-[#001735] border-[#F2C66D]'
-                                : 'bg-white hover:bg-[#F5F6F8] text-[#001735] border-[#EAECF0]'
-                            )}
-                            title={isUnassigned ? 'Assign a technician' : 'Reassign technician'}
-                          >
-                            {isUnassigned ? 'Assign' : 'Reassign'}
-                          </button>
-
-                          {/* View Detail button */}
-                          <button
-                            type="button"
-                            onClick={() => setDrawerTicket(ticket)}
-                            className="p-1.5 text-[#667085] hover:text-[#001735] hover:bg-[#F5F6F8] rounded-lg transition-colors cursor-pointer"
-                            title="Inspect full ticket details"
-                            aria-label={`View ${ticket.ticketNumber}`}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                        </div>
+                        <Button
+                          variant={ticket.status === 'awaiting_review' ? 'primary' : 'outline'}
+                          size="sm"
+                          onClick={() => setDrawerTicket(ticket)}
+                          className="h-8 px-3 text-xs"
+                        >
+                          {ticket.status === 'awaiting_review' ? 'Review' : 'View'}
+                        </Button>
                       </td>
                     </tr>
                   );

@@ -9,7 +9,6 @@ import { Modal } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { DemoLoginDetailsCard } from '../../components/admin/DemoLoginDetailsCard';
 import {
-  Users,
   Wrench,
   Briefcase,
   UserPlus,
@@ -533,31 +532,27 @@ export const AdminTeamPage: React.FC = () => {
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          title="Total Employees"
+          title="Total Team"
           value={totalMembersCount}
           subtitle="Technicians and salespeople"
-          icon={<Users className="w-[18px] h-[18px]" />}
           accentColor="navy"
         />
         <KpiCard
           title="Technicians"
           value={techniciansCount}
-          subtitle="Field service specialists"
-          icon={<Wrench className="w-[18px] h-[18px]" />}
+          subtitle="Field service team"
           accentColor="info"
         />
         <KpiCard
           title="Salespeople"
           value={salespeopleCount}
-          subtitle="Sales and lead consultants"
-          icon={<Briefcase className="w-[18px] h-[18px]" />}
+          subtitle="Sales team"
           accentColor="gold"
         />
         <KpiCard
-          title="Active Employees"
+          title="Active"
           value={activeEmployeesCount}
-          subtitle="Eligible for assignments"
-          icon={<UserCheck className="w-[18px] h-[18px]" />}
+          subtitle="Ready for new work"
           accentColor="success"
         />
       </div>
@@ -811,16 +806,16 @@ export const AdminTeamPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs text-[#667085] font-semibold">
                     <th className="py-3.5 px-4">Employee</th>
                     <th className="py-3.5 px-3">Role</th>
                     <th className="py-3.5 px-3">Contact</th>
-                    <th className="py-3.5 px-3">Performance / Workload</th>
+                    <th className="py-3.5 px-3">Work Summary</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Status</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -834,101 +829,40 @@ export const AdminTeamPage: React.FC = () => {
                         className="hover:bg-[#F5F6F8]/70 transition-colors group cursor-pointer"
                         onClick={() => handleOpenMemberDetails(member)}
                       >
-                        {/* Employee Name & Avatar */}
+                        {/* Employee */}
                         <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <div
-                              className={cn(
-                                'w-9 h-9 rounded-full font-bold flex items-center justify-center text-xs shrink-0',
-                                isTech
-                                  ? 'bg-[#001735] text-[#F2C66D]'
-                                  : 'bg-[#FFF8EB] text-[#9A6B16] border border-[#F2C66D]/70'
-                              )}
-                            >
-                              {member.name.charAt(0)}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors truncate">
-                                {member.name}
-                              </div>
-                              <span className="text-[11px] text-[#667085] truncate block max-w-[180px]">
-                                {member.employeeId}
-                                {member.joinedDate ? ` · ${formatDate(member.joinedDate)}` : ''}
-                              </span>
-                            </div>
+                          <div className="font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors truncate max-w-[180px]">
+                            {member.name}
                           </div>
+                          <span className="text-[11px] text-[#667085]">
+                            {member.employeeId}
+                          </span>
                         </td>
 
                         {/* Role Badge */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           {isTech ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF8FF] text-[#0369A1] border border-[#BAE6FD]">
-                              <Wrench className="w-3 h-3" />
-                              Technician
-                            </span>
+                            <Badge variant="info" size="sm">Technician</Badge>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FFF8EB] text-[#9A6B16] border border-[#F2C66D]/70">
-                              <Briefcase className="w-3 h-3" />
-                              Salesperson
-                            </span>
+                            <Badge variant="gold" size="sm">Salesperson</Badge>
                           )}
                         </td>
 
                         {/* Contact */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="space-y-0.5 text-xs text-[#475467]">
-                            <div className="flex items-center gap-1.5">
-                              <Phone className="w-3.5 h-3.5 text-[#98A2B3] shrink-0" />
-                              <span>{member.phone}</span>
-                            </div>
-                            <div className="text-[11px] text-[#667085] truncate max-w-[170px]">
-                              {member.email}
-                            </div>
-                          </div>
+                        <td className="py-3.5 px-3 whitespace-nowrap text-xs text-[#475467]">
+                          {member.phone}
                         </td>
 
-                        {/* Role-specific Performance / Workload */}
-                        <td className="py-3.5 px-3">
+                        {/* Work Summary */}
+                        <td className="py-3.5 px-3 text-xs text-[#475467] whitespace-nowrap">
                           {isTech ? (
-                            <div className="space-y-0.5 text-xs">
-                              <div className="font-medium text-[#001735] truncate max-w-[200px]">
-                                {member.specialization || (member.skills || []).join(', ') || '—'}
-                              </div>
-                              <div className="text-[11px] text-[#667085] flex items-center gap-2 whitespace-nowrap">
-                                <span>
-                                  {member.activeTicketsCount ?? 0} / {member.maxCapacity ?? '—'} jobs
-                                </span>
-                                <span className="inline-flex items-center gap-0.5">
-                                  <Star className="w-3 h-3 text-[#DDA746]" />
-                                  {member.rating != null ? member.rating.toFixed(1) : '—'}
-                                </span>
-                                <span>
-                                  {member.avgResolutionHours != null
-                                    ? `${member.avgResolutionHours}h avg`
-                                    : '—'}
-                                </span>
-                              </div>
-                            </div>
+                            <span>
+                              {member.activeTicketsCount ?? 0} / {member.maxCapacity ?? '—'} jobs
+                            </span>
                           ) : (
                             (() => {
                               const st = salespersonLeadStats.get(member.id);
-                              const ach = calcTargetAchievement(
-                                member.monthlyRevenueInr,
-                                member.monthlyTargetInr
-                              );
-                              return (
-                                <div className="space-y-0.5 text-xs">
-                                  <div className="font-medium text-[#001735] whitespace-nowrap">
-                                    {st?.total ?? 0} leads · {st?.qualified ?? 0} qual · {st?.followUp ?? 0} f/u
-                                  </div>
-                                  <div className="text-[11px] text-[#667085] whitespace-nowrap">
-                                    {formatCurrency(member.monthlyRevenueInr ?? 0)}
-                                    {(member.monthlyTargetInr ?? 0) > 0
-                                      ? ` / ${formatCurrency(member.monthlyTargetInr ?? 0)} (${ach}%)`
-                                      : ''}
-                                  </div>
-                                </div>
-                              );
+                              return <span>{st?.total ?? 0} leads ({st?.qualified ?? 0} qualified)</span>;
                             })()
                           )}
                         </td>
@@ -968,57 +902,19 @@ export const AdminTeamPage: React.FC = () => {
                           )}
                         </td>
 
-                        {/* Actions */}
+                        {/* Action */}
                         <td
                           className="py-3.5 px-4 text-right whitespace-nowrap"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenMemberDetails(member, true)}
-                              className="p-1.5 text-[#667085] hover:text-[#001735] hover:bg-[#F5F6F8] rounded-lg transition-colors cursor-pointer"
-                              title="Edit employee"
-                              aria-label={`Edit ${member.name}`}
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 px-2.5 text-xs"
-                              onClick={() => handleOpenMemberDetails(member)}
-                              icon={<Eye className="w-3.5 h-3.5" />}
-                            >
-                              View
-                            </Button>
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className={cn(
-                                'h-8 px-2.5 text-xs',
-                                isActive
-                                  ? 'text-[#B91C1C] border-[#FECACA] hover:bg-[#FEF3F2]'
-                                  : 'text-[#15803D] border-[#BBF7D0] hover:bg-[#ECFDF3]'
-                              )}
-                              onClick={() => setConfirmStatusMember(member)}
-                              title={isActive ? 'Deactivate employee' : 'Activate employee'}
-                            >
-                              {isActive ? (
-                                <>
-                                  <PowerOff className="w-3.5 h-3.5" />
-                                  <span className="hidden xl:inline ml-1">Deactivate</span>
-                                </>
-                              ) : (
-                                <>
-                                  <UserCheck className="w-3.5 h-3.5" />
-                                  <span className="hidden xl:inline ml-1">Activate</span>
-                                </>
-                              )}
-                            </Button>
-                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 px-3 text-xs"
+                            onClick={() => handleOpenMemberDetails(member)}
+                          >
+                            View
+                          </Button>
                         </td>
                       </tr>
                     );

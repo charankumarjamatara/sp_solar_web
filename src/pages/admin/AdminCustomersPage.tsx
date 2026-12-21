@@ -7,7 +7,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  Eye,
   Edit2,
   X,
   CheckCircle2,
@@ -681,14 +680,11 @@ export const AdminCustomersPage: React.FC = () => {
                   <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
                     <th className="py-3.5 px-4">Customer</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Phone</th>
-                    <th className="py-3.5 px-3">Email</th>
                     <th className="py-3.5 px-3">City</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Capacity</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">System Capacity</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">System Status</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Total Tickets</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Open</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Last Service</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">Tickets</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -704,9 +700,6 @@ export const AdminCustomersPage: React.FC = () => {
                       <td className="py-3.5 px-3 text-xs text-[#475467] whitespace-nowrap">
                         {customer.phoneNumber}
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-[#667085] max-w-[170px] truncate">
-                        {customer.email || '—'}
-                      </td>
                       <td className="py-3.5 px-3 text-xs text-[#475467] whitespace-nowrap">
                         {customer.address.city}
                       </td>
@@ -716,45 +709,26 @@ export const AdminCustomersPage: React.FC = () => {
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         {renderSystemStatusBadge(customer.systemStatus)}
                       </td>
-                      <td className="py-3.5 px-3 text-xs text-[#001735] font-medium whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-xs text-[#001735] whitespace-nowrap">
                         {customer.totalTickets}
-                      </td>
-                      <td className="py-3.5 px-3 text-xs whitespace-nowrap">
                         {customer.openTicketsCount > 0 ? (
-                          <span className="font-semibold text-[#B45309]">
-                            {customer.openTicketsCount}
+                          <span className="text-[#B45309] ml-1">
+                            ({customer.openTicketsCount} open)
                           </span>
-                        ) : (
-                          <span className="text-[#667085]">0</span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-3 text-xs text-[#667085] whitespace-nowrap">
-                        {customer.lastServiceDate ? formatDate(customer.lastServiceDate) : '—'}
+                        ) : null}
                       </td>
                       <td
                         className="py-3.5 px-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditCustomer(customer)}
-                            className="p-1.5 text-[#667085] hover:text-[#001735] hover:bg-[#F5F6F8] rounded-lg transition-colors cursor-pointer"
-                            title="Edit customer"
-                            aria-label={`Edit ${customer.name}`}
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedCustomerId(customer.id)}
-                            className="h-8 px-2.5 text-xs"
-                            icon={<Eye className="w-3.5 h-3.5" />}
-                          >
-                            View
-                          </Button>
-                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedCustomerId(customer.id)}
+                          className="h-8 px-3 text-xs"
+                        >
+                          View
+                        </Button>
                       </td>
                     </tr>
                   ))}

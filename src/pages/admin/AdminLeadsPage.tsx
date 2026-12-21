@@ -10,7 +10,6 @@ import { Input } from '../../components/ui/Input';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
   Target,
-  Activity,
   CheckCircle2,
   XCircle,
   Search,
@@ -25,13 +24,11 @@ import {
   Home,
   Factory,
   Clock,
-  Eye,
   X,
   FileText,
   PlusCircle,
   Plus,
   Edit2,
-  Sparkles,
   ExternalLink,
   ClipboardList,
   IndianRupee,
@@ -705,29 +702,25 @@ export const AdminLeadsPage: React.FC = () => {
         <KpiCard
           title="Total Leads"
           value={totalLeads}
-          subtitle="All enquiries recorded"
-          icon={<Target className="w-[18px] h-[18px]" />}
+          subtitle="All leads recorded"
           accentColor="navy"
         />
         <KpiCard
           title="New Leads"
           value={newLeads}
-          subtitle="Awaiting initial contact"
-          icon={<Sparkles className="w-[18px] h-[18px]" />}
+          subtitle="Waiting for first contact"
           accentColor="info"
         />
         <KpiCard
           title="Active Leads"
           value={activeLeads}
-          subtitle="Currently in progress"
-          icon={<Activity className="w-[18px] h-[18px]" />}
+          subtitle="In progress"
           accentColor="gold"
         />
         <KpiCard
           title="Won Leads"
           value={wonLeads}
-          subtitle="Converted installations"
-          icon={<CheckCircle2 className="w-[18px] h-[18px]" />}
+          subtitle="Converted jobs"
           accentColor="success"
         />
       </div>
@@ -946,20 +939,17 @@ export const AdminLeadsPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-xs font-semibold text-[#667085]">
                     <th className="py-3.5 px-4 whitespace-nowrap">Lead ID</th>
                     <th className="py-3.5 px-3">Customer</th>
-                    <th className="py-3.5 px-3">Contact</th>
                     <th className="py-3.5 px-3">Location</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Est. Value</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">System Capacity</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Status</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Salesperson</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Last Follow-Up</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Created Date</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Actions</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -978,45 +968,23 @@ export const AdminLeadsPage: React.FC = () => {
 
                       {/* Customer */}
                       <td className="py-3.5 px-3">
-                        <div className="font-semibold text-[#001735] truncate max-w-[160px]" title={lead.customerName}>
+                        <div className="font-semibold text-[#001735] truncate max-w-[180px]" title={lead.customerName}>
                           {lead.customerName}
-                        </div>
-                        {lead.email && (
-                          <div className="text-[11px] text-[#667085] truncate max-w-[160px]">
-                            {lead.email}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Contact */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 text-xs text-[#475467]">
-                          <Phone className="w-3.5 h-3.5 text-[#98A2B3] shrink-0" />
-                          <span>{lead.contactNumber}</span>
                         </div>
                       </td>
 
                       {/* Location */}
                       <td className="py-3.5 px-3">
-                        <div className="flex items-center gap-1.5 text-xs text-[#475467]">
-                          <MapPin className="w-3.5 h-3.5 text-[#DDA746] shrink-0" />
-                          <span className="truncate max-w-[150px]" title={lead.location}>
-                            {lead.location}
-                          </span>
-                        </div>
+                        <span className="text-xs text-[#475467] truncate max-w-[170px] block" title={lead.location}>
+                          {lead.location}
+                        </span>
                       </td>
 
-                      {/* Est. Value (INR) & Capacity */}
+                      {/* System Capacity */}
                       <td className="py-3.5 px-3 whitespace-nowrap">
-                        <div className="text-xs font-semibold text-[#001735]">
-                          {lead.estimatedValueInr != null && lead.estimatedValueInr > 0
-                            ? formatCurrency(lead.estimatedValueInr)
-                            : '—'}
-                        </div>
-                        <div className="flex items-center gap-1 text-[11px] text-[#667085]">
-                          {renderPropertyIcon(lead.propertyType)}
-                          <span>{lead.estimatedCapacityKw} kW</span>
-                        </div>
+                        <span className="text-xs font-semibold text-[#001735]">
+                          {lead.estimatedCapacityKw} kW
+                        </span>
                       </td>
 
                       {/* Status */}
@@ -1025,59 +993,25 @@ export const AdminLeadsPage: React.FC = () => {
                       </td>
 
                       {/* Salesperson */}
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        <div className="flex items-center gap-2 text-xs text-[#475467]">
-                          <div className="w-6 h-6 rounded-full bg-[#001735]/[0.08] text-[#001735] font-bold text-[10px] flex items-center justify-center shrink-0">
-                            {lead.assignedSalesperson.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="truncate max-w-[110px]" title={lead.assignedSalesperson}>
-                              {lead.assignedSalesperson}
-                            </div>
-                            {lead.leadSource && (
-                              <div className="text-[10px] text-[#98A2B3] truncate max-w-[110px]">
-                                {lead.leadSource}
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                      <td className="py-3.5 px-3 whitespace-nowrap text-xs text-[#475467]">
+                        <span className="truncate max-w-[130px] block" title={lead.assignedSalesperson}>
+                          {lead.assignedSalesperson}
+                        </span>
                       </td>
 
-                      {/* Last Follow-Up Date */}
-                      <td className="py-3.5 px-3 text-[#667085] text-xs whitespace-nowrap">
-                        {lead.lastFollowUpAt ? formatDate(lead.lastFollowUpAt) : '—'}
-                      </td>
-
-                      {/* Created Date */}
-                      <td className="py-3.5 px-3 text-[#667085] text-xs whitespace-nowrap">
-                        {formatDate(lead.createdAt)}
-                      </td>
-
-                      {/* Actions */}
+                      {/* Action */}
                       <td
                         className="py-3.5 px-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditModal(lead)}
-                            className="p-1.5 text-[#667085] hover:text-[#001735] hover:bg-[#F5F6F8] rounded-lg transition-colors cursor-pointer"
-                            title="Edit lead"
-                            aria-label={`Edit ${lead.leadNumber}`}
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedLeadId(lead.id)}
-                            className="h-8 px-2.5 text-xs"
-                            icon={<Eye className="w-3.5 h-3.5" />}
-                          >
-                            View
-                          </Button>
-                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedLeadId(lead.id)}
+                          className="h-8 px-3 text-xs"
+                        >
+                          View
+                        </Button>
                       </td>
                     </tr>
                   ))}

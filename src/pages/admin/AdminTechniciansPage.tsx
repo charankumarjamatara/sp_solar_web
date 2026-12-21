@@ -10,7 +10,6 @@ import { Input } from '../../components/ui/Input';
 import { EmptyState } from '../../components/ui/EmptyState';
 import {
   UserPlus,
-  Users,
   CheckCircle2,
   Clock,
   AlertTriangle,
@@ -25,7 +24,6 @@ import {
   ExternalLink,
   Briefcase,
   AlertCircle,
-  Eye,
   Check,
   Star,
   Calendar,
@@ -467,21 +465,18 @@ export const AdminTechniciansPage: React.FC = () => {
           title="Total Technicians"
           value={totalTechnicians}
           subtitle="Technicians on record"
-          icon={<Users className="w-4 h-4 text-[#001735]" />}
           accentColor="navy"
         />
         <KpiCard
           title="Available"
           value={availableTechnicians}
           subtitle="Ready for new jobs"
-          icon={<CheckCircle2 className="w-4 h-4 text-[#027A48]" />}
           accentColor="success"
         />
         <KpiCard
           title="Busy"
           value={busyTechnicians}
-          subtitle="Handling active assignments"
-          icon={<Clock className="w-4 h-4 text-[#B54708]" />}
+          subtitle="Handling active jobs"
           accentColor="warning"
         />
       </div>
@@ -727,28 +722,19 @@ export const AdminTechniciansPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden md:block">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-xs font-semibold text-[#667085]">
                     <th className="py-3.5 px-4">Technician</th>
-                    <th className="py-3.5 px-4">Contact</th>
                     <th className="py-3.5 px-4">Specialization</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Workload</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Rating / Avg</th>
                     <th className="py-3.5 px-3">Availability</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-3.5 px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
                   {filteredTechnicians.map((tech) => {
-                    const initials = tech.name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .toUpperCase()
-                      .slice(0, 2);
-
                     return (
                       <tr
                         key={tech.id}
@@ -757,80 +743,29 @@ export const AdminTechniciansPage: React.FC = () => {
                       >
                         {/* Technician Info */}
                         <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-full bg-[#001735] text-[#F2C66D] font-bold text-xs flex items-center justify-center shrink-0">
-                              {initials}
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors truncate">
-                                {tech.name}
-                              </div>
-                              <div className="text-[11px] text-[#667085] truncate">
-                                {tech.employeeId || tech.id}
-                                {tech.joinedAt ? ` · Joined ${formatDate(tech.joinedAt)}` : ''}
-                              </div>
-                            </div>
+                          <div className="font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors truncate">
+                            {tech.name}
+                          </div>
+                          <div className="text-[11px] text-[#667085] truncate">
+                            {tech.employeeId || tech.id}
                           </div>
                         </td>
 
-                        {/* Contact */}
+                        {/* Specialization */}
                         <td className="py-3.5 px-4">
-                          <div className="space-y-0.5 text-xs text-[#475467]">
-                            <div className="flex items-center gap-1.5 whitespace-nowrap">
-                              <Phone className="w-3.5 h-3.5 text-[#98A2B3] shrink-0" />
-                              <span>{tech.phone}</span>
-                            </div>
-                            {tech.email && (
-                              <div className="flex items-center gap-1.5 text-[11px] text-[#667085] truncate max-w-[180px]">
-                                <Mail className="w-3 h-3 text-[#98A2B3] shrink-0" />
-                                <span className="truncate">{tech.email}</span>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Specialization & Zone */}
-                        <td className="py-3.5 px-4">
-                          <div className="space-y-0.5">
-                            <div
-                              className="text-xs font-medium text-[#172033] truncate max-w-[180px]"
-                              title={tech.specialization || (tech.skills || []).join(', ')}
-                            >
-                              {tech.specialization || (tech.skills?.length ? tech.skills.join(', ') : '—')}
-                            </div>
-                            <div className="flex items-center gap-1 text-[11px] text-[#667085] truncate max-w-[180px]">
-                              <MapPin className="w-3 h-3 text-[#DDA746] shrink-0" />
-                              <span className="truncate" title={tech.zone}>
-                                {tech.zone}
-                              </span>
-                            </div>
+                          <div
+                            className="text-xs text-[#475467] truncate max-w-[220px]"
+                            title={tech.specialization || (tech.skills || []).join(', ')}
+                          >
+                            {tech.specialization || (tech.skills?.length ? tech.skills.join(', ') : '—')}
                           </div>
                         </td>
 
                         {/* Active Jobs / Max Capacity */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          <span
-                            className={cn(
-                              'px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1',
-                              tech.activeTicketsCount > 0
-                                ? 'bg-[#FFF8EB] text-[#9A6B16] border border-[#F2C66D]/70'
-                                : 'bg-[#F2F4F7] text-[#667085]'
-                            )}
-                          >
-                            <Briefcase className="w-3 h-3" />
-                            {tech.activeTicketsCount} / {tech.maxCapacity ?? '—'}
+                          <span className="text-xs font-medium text-[#001735]">
+                            {tech.activeTicketsCount} / {tech.maxCapacity ?? '—'} jobs
                           </span>
-                        </td>
-
-                        {/* Rating & Avg Resolution Time */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="text-xs text-[#172033] flex items-center gap-1 font-medium">
-                            <Star className="w-3.5 h-3.5 text-[#DDA746] shrink-0" />
-                            {tech.rating != null ? tech.rating.toFixed(1) : '—'}
-                          </div>
-                          <div className="text-[11px] text-[#667085]">
-                            Avg: {tech.avgResolutionHours != null ? `${tech.avgResolutionHours}h` : '—'}
-                          </div>
                         </td>
 
                         {/* Availability Badge */}
@@ -838,40 +773,19 @@ export const AdminTechniciansPage: React.FC = () => {
                           {renderAvailabilityBadge(tech.status)}
                         </td>
 
-                        {/* Actions */}
+                        {/* Action */}
                         <td
                           className="py-3.5 px-4 text-right whitespace-nowrap"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <div className="flex items-center justify-end gap-2">
-                            <select
-                              value={tech.status}
-                              onChange={(e) =>
-                                handleRequestAvailabilityChange(
-                                  tech,
-                                  e.target.value as TechnicianAvailability
-                                )
-                              }
-                              aria-label={`Change availability for ${tech.name}`}
-                              className="h-8 text-[11px] px-2 border border-[#EAECF0] rounded-lg bg-white text-[#001735] focus:outline-none focus:ring-1 focus:ring-[#DDA746] cursor-pointer"
-                            >
-                              {AVAILABILITY_OPTIONS.map((opt) => (
-                                <option key={opt} value={opt}>
-                                  {getAvailabilityLabel(opt)}
-                                </option>
-                              ))}
-                            </select>
-
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setSelectedTechnician(tech)}
-                              className="h-8 px-2.5 text-xs"
-                              icon={<Eye className="w-3.5 h-3.5" />}
-                            >
-                              View
-                            </Button>
-                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSelectedTechnician(tech)}
+                            className="h-8 px-3 text-xs"
+                          >
+                            View
+                          </Button>
                         </td>
                       </tr>
                     );

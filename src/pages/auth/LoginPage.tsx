@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AlertCircle, Lock } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../context/useAuth';
@@ -84,7 +84,7 @@ export const LoginPage: React.FC = () => {
 
             <div className="pt-4 border-t border-[#E4E7EC]/70">
               <h1 className="text-2xl font-bold text-[#001735] tracking-tight leading-snug">
-                Welcome Back
+                Admin Login
               </h1>
               <p className="text-sm text-[#667085] mt-1">
                 Sign in to manage SP Solar operations.
@@ -160,9 +160,8 @@ export const LoginPage: React.FC = () => {
           </form>
 
           {/* Subtle Authorized Access Footer */}
-          <div className="pt-4 border-t border-[#E4E7EC]/70 flex items-center justify-center gap-1.5 text-xs text-[#667085]">
-            <Lock className="w-3.5 h-3.5 text-[#667085]" />
-            <span>Authorized SP Solar administrators only</span>
+          <div className="pt-4 border-t border-[#E4E7EC]/70 text-center text-xs text-[#667085]">
+            Authorized SP Solar administrators only
           </div>
         </div>
       </div>

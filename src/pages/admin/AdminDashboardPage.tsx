@@ -1,17 +1,5 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Ticket as TicketIcon,
-  AlertCircle,
-  CheckCircle2,
-  Target,
-  ArrowRight,
-  Users,
-  Wrench,
-  FileText,
-  Bell,
-  Clock,
-} from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Badge } from '../../components/ui/Badge';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
@@ -36,7 +24,7 @@ function renderTicketStatusBadge(status: TicketStatus) {
     case 'in_progress':
       return <Badge variant="gold" size="sm">In Progress</Badge>;
     case 'awaiting_review':
-      return <Badge variant="warning" size="sm">Awaiting Review</Badge>;
+      return <Badge variant="warning" size="sm">Waiting for Review</Badge>;
     case 'resolved':
       return <Badge variant="success" size="sm">Resolved</Badge>;
     case 'closed':
@@ -208,7 +196,7 @@ export const AdminDashboardPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        description="Overview of service operations, customers, technicians, and installation leads"
+        description="Overview of tickets, customers, technicians, and leads"
       />
 
       {/* A. Top KPI Summary */}
@@ -217,28 +205,24 @@ export const AdminDashboardPage: React.FC = () => {
           title="Total Tickets"
           value={ticketCounts.total}
           subtitle={`${ticketCounts.active} active · ${ticketCounts.closed} closed`}
-          icon={<TicketIcon className="w-[18px] h-[18px]" />}
           accentColor="navy"
         />
         <KpiCard
-          title="Awaiting Review"
+          title="Waiting for Review"
           value={ticketCounts.awaitingReview}
           subtitle={`${ticketCounts.raised} raised · ${ticketCounts.inProgress} in progress`}
-          icon={<AlertCircle className="w-[18px] h-[18px]" />}
           accentColor="warning"
         />
         <KpiCard
           title="Resolved & Closed"
           value={ticketCounts.resolved + ticketCounts.closed}
           subtitle={`${ticketCounts.resolved} resolved · ${ticketCounts.closed} closed`}
-          icon={<CheckCircle2 className="w-[18px] h-[18px]" />}
           accentColor="success"
         />
         <KpiCard
           title="Total Leads"
           value={leadOverview.total}
-          subtitle={`Est. pipeline: ${formatCurrency(leadOverview.pipelineValueInr)}`}
-          icon={<Target className="w-[18px] h-[18px]" />}
+          subtitle={`Estimated value: ${formatCurrency(leadOverview.pipelineValueInr)}`}
           accentColor="gold"
         />
       </div>
@@ -247,13 +231,13 @@ export const AdminDashboardPage: React.FC = () => {
       <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span className="text-xs font-semibold text-[#001735]">
-            Ticket Lifecycle Breakdown
+            Ticket Status Summary
           </span>
           <Link
             to="/admin/tickets"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
+            className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
           >
-            Open Tickets <ArrowRight className="w-3.5 h-3.5" />
+            View All
           </Link>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
@@ -261,7 +245,7 @@ export const AdminDashboardPage: React.FC = () => {
             { label: 'Raised', value: ticketCounts.raised, bg: 'bg-[#FEF3F2] border-[#FECACA]', text: 'text-[#B91C1C]' },
             { label: 'Assigned', value: ticketCounts.assigned, bg: 'bg-[#EFF8FF] border-[#BAE6FD]', text: 'text-[#0369A1]' },
             { label: 'In Progress', value: ticketCounts.inProgress, bg: 'bg-[#FFF8EB] border-[#F2C66D]/70', text: 'text-[#9A6B16]' },
-            { label: 'Awaiting Review', value: ticketCounts.awaitingReview, bg: 'bg-[#FFFAEB] border-[#FEDF89]', text: 'text-[#B54708]' },
+            { label: 'Waiting for Review', value: ticketCounts.awaitingReview, bg: 'bg-[#FFFAEB] border-[#FEDF89]', text: 'text-[#B54708]' },
             { label: 'Resolved', value: ticketCounts.resolved, bg: 'bg-[#ECFDF3] border-[#ABEFC6]', text: 'text-[#027A48]' },
             { label: 'Closed', value: ticketCounts.closed, bg: 'bg-[#F5F6F8] border-[#EAECF0]', text: 'text-[#475467]' },
           ].map((item) => (
@@ -281,10 +265,9 @@ export const AdminDashboardPage: React.FC = () => {
             <CardTitle>Recent Tickets</CardTitle>
             <Link
               to="/admin/tickets"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
             >
               View All
-              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </CardHeader>
 
@@ -341,13 +324,12 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Leads Overview & Recent Leads */}
         <Card className="xl:col-span-5">
           <CardHeader>
-            <CardTitle>Leads Overview</CardTitle>
+            <CardTitle>Leads</CardTitle>
             <Link
               to="/admin/leads"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
             >
               View All
-              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </CardHeader>
 
@@ -414,15 +396,12 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Customers & Installations */}
         <Card className="p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#DDA746]" />
-              <h3 className="text-sm font-semibold text-[#001735]">Customers & Installations</h3>
-            </div>
+            <h3 className="text-sm font-semibold text-[#001735]">Customers</h3>
             <Link
               to="/admin/customers"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
             >
-              Manage <ArrowRight className="w-3.5 h-3.5" />
+              View All
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
@@ -448,15 +427,12 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Technician Overview */}
         <Card className="p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-[#DDA746]" />
-              <h3 className="text-sm font-semibold text-[#001735]">Technician Overview</h3>
-            </div>
+            <h3 className="text-sm font-semibold text-[#001735]">Technician Status</h3>
             <Link
               to="/admin/technicians"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors"
             >
-              View Team <ArrowRight className="w-3.5 h-3.5" />
+              View All
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
@@ -491,15 +467,12 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Pending Daily Report Reviews */}
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#DDA746]" />
-              <CardTitle>Pending Daily Report Reviews ({pendingReports.length})</CardTitle>
-            </div>
+            <CardTitle>Pending Daily Reports ({pendingReports.length})</CardTitle>
             <Link
               to="/admin/reports?tab=daily_reports"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
             >
-              Review Reports <ArrowRight className="w-3.5 h-3.5" />
+              View All
             </Link>
           </CardHeader>
           <CardContent className="p-0">
@@ -544,17 +517,14 @@ export const AdminDashboardPage: React.FC = () => {
         {/* Recent Notifications */}
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-[#DDA746]" />
-              <CardTitle>
-                Recent Notifications {unreadCount > 0 ? `(${unreadCount} unread)` : ''}
-              </CardTitle>
-            </div>
+            <CardTitle>
+              Recent Notifications {unreadCount > 0 ? `(${unreadCount} unread)` : ''}
+            </CardTitle>
             <Link
               to="/admin/notifications"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
+              className="text-xs font-semibold text-[#C48E28] hover:text-[#001735] transition-colors shrink-0"
             >
-              View All <ArrowRight className="w-3.5 h-3.5" />
+              View All
             </Link>
           </CardHeader>
           <CardContent className="p-0">
@@ -590,8 +560,8 @@ export const AdminDashboardPage: React.FC = () => {
                         {item.description}
                       </p>
                     </div>
-                    <span className="text-[10px] text-[#667085] inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
-                      <Clock className="w-2.5 h-2.5" /> {formatDateTime(item.timestamp)}
+                    <span className="text-[10px] text-[#667085] shrink-0 whitespace-nowrap">
+                      {formatDateTime(item.timestamp)}
                     </span>
                   </button>
                 ))}

@@ -2,7 +2,6 @@ import type { FC } from 'react';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { ROLE_CONFIGS } from '../../theme/tokens';
 import { NotificationDropdown } from './NotificationDropdown';
-import { UserProfileDropdown } from './UserProfileDropdown';
 
 interface HeaderProps {
   isSidebarCollapsed: boolean;
@@ -68,10 +67,9 @@ export const Header: FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Notifications & Admin Profile */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      {/* Right: Notifications */}
+      <div className="flex items-center shrink-0">
         <NotificationDropdown />
-        <UserProfileDropdown />
       </div>
     </header>
   );
