@@ -277,46 +277,81 @@ export const AdminDashboardPage: React.FC = () => {
                 No service tickets recorded yet.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[13px]">
-                  <thead>
-                    <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
-                      <th className="py-3 px-4 whitespace-nowrap">Ticket</th>
-                      <th className="py-3 px-3">Customer</th>
-                      <th className="py-3 px-3">Issue / Category</th>
-                      <th className="py-3 px-3">Status</th>
-                      <th className="py-3 px-4 hidden sm:table-cell whitespace-nowrap">Created</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F2F5]">
-                    {recentTickets.map((ticket) => (
-                      <tr
-                        key={ticket.id}
-                        onClick={() =>
-                          navigate(`/admin/tickets?ticket=${encodeURIComponent(ticket.ticketNumber)}`)
-                        }
-                        className="hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer group"
-                      >
-                        <td className="py-3 px-4 font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors whitespace-nowrap">
+              <>
+                {/* Mobile stacked card list */}
+                <div className="md:hidden divide-y divide-[#F0F2F5]">
+                  {recentTickets.map((ticket) => (
+                    <button
+                      key={ticket.id}
+                      type="button"
+                      onClick={() =>
+                        navigate(`/admin/tickets?ticket=${encodeURIComponent(ticket.ticketNumber)}`)
+                      }
+                      className="w-full p-4 text-left space-y-1.5 hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#001735]">
                           {ticket.ticketNumber}
-                        </td>
-                        <td className="py-3 px-3 font-medium text-[#001735] whitespace-nowrap">
-                          {ticket.customerName}
-                        </td>
-                        <td className="py-3 px-3 text-[#667085] max-w-[180px] truncate">
+                        </span>
+                        {renderTicketStatusBadge(ticket.status)}
+                      </div>
+                      <div className="text-sm font-semibold text-[#001735] truncate">
+                        {ticket.customerName}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-[#667085]">
+                        <span className="truncate">
                           {ticket.issue || ticket.category || ticket.title}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          {renderTicketStatusBadge(ticket.status)}
-                        </td>
-                        <td className="py-3 px-4 text-[#667085] text-xs hidden sm:table-cell whitespace-nowrap">
+                        </span>
+                        <span className="shrink-0 text-[11px]">
                           {formatDate(ticket.createdAt)}
-                        </td>
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Desktop table (unchanged) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-[13px]">
+                    <thead>
+                      <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
+                        <th className="py-3 px-4 whitespace-nowrap">Ticket</th>
+                        <th className="py-3 px-3">Customer</th>
+                        <th className="py-3 px-3">Issue / Category</th>
+                        <th className="py-3 px-3">Status</th>
+                        <th className="py-3 px-4 hidden sm:table-cell whitespace-nowrap">Created</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0F2F5]">
+                      {recentTickets.map((ticket) => (
+                        <tr
+                          key={ticket.id}
+                          onClick={() =>
+                            navigate(`/admin/tickets?ticket=${encodeURIComponent(ticket.ticketNumber)}`)
+                          }
+                          className="hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer group"
+                        >
+                          <td className="py-3 px-4 font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors whitespace-nowrap">
+                            {ticket.ticketNumber}
+                          </td>
+                          <td className="py-3 px-3 font-medium text-[#001735] whitespace-nowrap">
+                            {ticket.customerName}
+                          </td>
+                          <td className="py-3 px-3 text-[#667085] max-w-[180px] truncate">
+                            {ticket.issue || ticket.category || ticket.title}
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            {renderTicketStatusBadge(ticket.status)}
+                          </td>
+                          <td className="py-3 px-4 text-[#667085] text-xs hidden sm:table-cell whitespace-nowrap">
+                            {formatDate(ticket.createdAt)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>
@@ -354,38 +389,65 @@ export const AdminDashboardPage: React.FC = () => {
                 No leads recorded yet.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-[13px]">
-                  <thead>
-                    <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
-                      <th className="py-2.5 px-4">Customer</th>
-                      <th className="py-2.5 px-3">Location</th>
-                      <th className="py-2.5 px-4 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0F2F5]">
-                    {recentLeads.map((lead) => (
-                      <tr
-                        key={lead.id}
-                        onClick={() =>
-                          navigate(`/admin/leads?lead=${encodeURIComponent(lead.leadNumber)}`)
-                        }
-                        className="hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer group"
-                      >
-                        <td className="py-3 px-4 font-medium text-[#001735] group-hover:text-[#C48E28] transition-colors max-w-[150px] truncate">
+              <>
+                {/* Mobile stacked card list */}
+                <div className="md:hidden divide-y divide-[#F0F2F5]">
+                  {recentLeads.map((lead) => (
+                    <button
+                      key={lead.id}
+                      type="button"
+                      onClick={() =>
+                        navigate(`/admin/leads?lead=${encodeURIComponent(lead.leadNumber)}`)
+                      }
+                      className="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#001735] truncate">
                           {lead.customerName}
-                        </td>
-                        <td className="py-3 px-3 text-[#667085] max-w-[140px] truncate">
+                        </div>
+                        <div className="text-xs text-[#667085] truncate mt-0.5">
                           {lead.location}
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          {renderLeadStatusBadge(lead.status)}
-                        </td>
+                        </div>
+                      </div>
+                      <div className="shrink-0">{renderLeadStatusBadge(lead.status)}</div>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Desktop table (unchanged) */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-[13px]">
+                    <thead>
+                      <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
+                        <th className="py-2.5 px-4">Customer</th>
+                        <th className="py-2.5 px-3">Location</th>
+                        <th className="py-2.5 px-4 text-right">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#F0F2F5]">
+                      {recentLeads.map((lead) => (
+                        <tr
+                          key={lead.id}
+                          onClick={() =>
+                            navigate(`/admin/leads?lead=${encodeURIComponent(lead.leadNumber)}`)
+                          }
+                          className="hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer group"
+                        >
+                          <td className="py-3 px-4 font-medium text-[#001735] group-hover:text-[#C48E28] transition-colors max-w-[150px] truncate">
+                            {lead.customerName}
+                          </td>
+                          <td className="py-3 px-3 text-[#667085] max-w-[140px] truncate">
+                            {lead.location}
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            {renderLeadStatusBadge(lead.status)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </CardContent>
         </Card>

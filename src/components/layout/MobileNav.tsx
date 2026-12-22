@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { X, LogOut } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -15,9 +15,13 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const prevPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
-    onClose();
+    if (prevPathnameRef.current !== location.pathname) {
+      prevPathnameRef.current = location.pathname;
+      onClose();
+    }
   }, [location.pathname, onClose]);
 
   if (!isOpen) return null;
@@ -58,6 +62,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ isOpen, onClose }) => {
               <NavLink
                 key={item.href}
                 to={item.href}
+                onClick={onClose}
                 className={({ isActive }) =>
                   cn(
                     'group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all select-none',
