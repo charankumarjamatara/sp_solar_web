@@ -33,7 +33,6 @@ import {
   ExternalLink,
   FileText,
   Target,
-  Clock,
 } from 'lucide-react';
 import { useTeam } from '../../context/useTeam';
 import { useTickets } from '../../context/useTickets';
@@ -584,7 +583,7 @@ export const AdminTeamPage: React.FC = () => {
           </div>
 
           {/* Role Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'all' | EmployeeRole)}
@@ -597,31 +596,8 @@ export const AdminTeamPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Status / Availability Filter */}
-          <div className="lg:col-span-2">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by status or availability"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Statuses</option>
-              <optgroup label="Account Status">
-                <option value="active">Active</option>
-                <option value="on_leave">On Leave (Sales)</option>
-                <option value="inactive">Inactive</option>
-              </optgroup>
-              <optgroup label="Technician Availability">
-                <option value="available">Available</option>
-                <option value="on_site">On Site</option>
-                <option value="busy">Busy</option>
-                <option value="unavailable">Off Duty</option>
-              </optgroup>
-            </select>
-          </div>
-
           {/* Sort Order */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
@@ -807,15 +783,14 @@ export const AdminTeamPage: React.FC = () => {
 
             {/* Desktop Table */}
             <div className="hidden md:block">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs text-[#667085] font-semibold">
-                    <th className="py-3.5 px-4">Employee</th>
-                    <th className="py-3.5 px-3">Role</th>
-                    <th className="py-3.5 px-3">Contact</th>
-                    <th className="py-3.5 px-3">Work Summary</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Status</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Action</th>
+                    <th className="py-3.5 px-4 w-[28%]">Employee</th>
+                    <th className="py-3.5 px-3 w-[18%]">Role</th>
+                    <th className="py-3.5 px-3 w-[22%]">Contact</th>
+                    <th className="py-3.5 px-3 w-[18%] whitespace-nowrap">Status</th>
+                    <th className="py-3.5 px-4 w-[14%] text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -851,20 +826,6 @@ export const AdminTeamPage: React.FC = () => {
                         {/* Contact */}
                         <td className="py-3.5 px-3 whitespace-nowrap text-xs text-[#475467]">
                           {member.phone}
-                        </td>
-
-                        {/* Work Summary */}
-                        <td className="py-3.5 px-3 text-xs text-[#475467] whitespace-nowrap">
-                          {isTech ? (
-                            <span>
-                              {member.activeTicketsCount ?? 0} / {member.maxCapacity ?? '—'} jobs
-                            </span>
-                          ) : (
-                            (() => {
-                              const st = salespersonLeadStats.get(member.id);
-                              return <span>{st?.total ?? 0} leads ({st?.qualified ?? 0} qualified)</span>;
-                            })()
-                          )}
                         </td>
 
                         {/* Status / Availability */}
@@ -1363,51 +1324,40 @@ export const AdminTeamPage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                        <div className="p-2 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
+                      <div className="grid grid-cols-3 gap-2.5 text-center">
+                        <div className="p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
                           <div className="text-base font-bold text-[#001735]">
-                            {selectedMember.activeTicketsCount ?? 0} / {selectedMember.maxCapacity ?? '—'}
+                            {
+                              selectedMemberTickets.filter(
+                                (t) =>
+                                  t.status === 'open' ||
+                                  t.status === 'pending_approval' ||
+                                  t.status === 'assigned' ||
+                                  t.status === 'in_progress'
+                              ).length
+                            }
                           </div>
-                          <div className="text-[10px] text-[#667085]">Active / Max</div>
+                          <div className="text-[10px] text-[#667085] mt-0.5">Open Tickets</div>
                         </div>
-                        <div className="p-2 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
+                        <div className="p-2.5 rounded-lg bg-[#FFFAEB] border border-[#FEDF89]">
+                          <div className="text-base font-bold text-[#B54708]">
+                            {
+                              selectedMemberTickets.filter((t) => t.status === 'awaiting_review')
+                                .length
+                            }
+                          </div>
+                          <div className="text-[10px] text-[#B54708] mt-0.5">Awaiting Review</div>
+                        </div>
+                        <div className="p-2.5 rounded-lg bg-[#ECFDF3] border border-[#ABEFC6]">
                           <div className="text-base font-bold text-[#027A48]">
-                            {selectedMember.completedTicketsCount ?? 0}
+                            {
+                              selectedMemberTickets.filter(
+                                (t) => t.status === 'resolved' || t.status === 'closed'
+                              ).length
+                            }
                           </div>
-                          <div className="text-[10px] text-[#667085]">Completed</div>
+                          <div className="text-[10px] text-[#027A48] mt-0.5">Resolved</div>
                         </div>
-                        <div className="p-2 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
-                          <div className="text-base font-bold text-[#001735] inline-flex items-center gap-0.5">
-                            <Star className="w-3.5 h-3.5 text-[#DDA746]" />
-                            {selectedMember.rating != null ? selectedMember.rating.toFixed(1) : '—'}
-                          </div>
-                          <div className="text-[10px] text-[#667085]">Rating</div>
-                        </div>
-                        <div className="p-2 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
-                          <div className="text-base font-bold text-[#001735] inline-flex items-center gap-0.5">
-                            <Clock className="w-3.5 h-3.5 text-[#98A2B3]" />
-                            {selectedMember.avgResolutionHours != null
-                              ? `${selectedMember.avgResolutionHours}h`
-                              : '—'}
-                          </div>
-                          <div className="text-[10px] text-[#667085]">Avg Resolution</div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        {selectedMember.specialization && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#EFF8FF] text-[#0369A1] font-medium border border-[#BAE6FD]">
-                            {selectedMember.specialization}
-                          </span>
-                        )}
-                        {(selectedMember.skills || []).map((skill) => (
-                          <span
-                            key={skill}
-                            className="px-2 py-0.5 rounded-md bg-[#F2F4F7] text-[#344054] font-medium border border-[#E4E7EC]"
-                          >
-                            {skill}
-                          </span>
-                        ))}
                       </div>
                     </div>
 
@@ -1532,13 +1482,7 @@ export const AdminTeamPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#E4E7EC] text-center">
-                            <div className="p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
-                              <div className="text-sm font-bold text-[#001735]">
-                                {formatCurrency(rev)}
-                              </div>
-                              <div className="text-[10px] text-[#667085]">Monthly Revenue (INR)</div>
-                            </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#E4E7EC] text-center">
                             <div className="p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E4E7EC]">
                               <div className="text-sm font-bold text-[#001735]">
                                 {tgt > 0 ? formatCurrency(tgt) : '—'}
@@ -1553,19 +1497,14 @@ export const AdminTeamPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="text-[11px] text-[#667085] flex items-center justify-between pt-1">
-                            <span>
-                              Account Status:{' '}
-                              <strong className="text-[#001735]">
-                                {getAccountStatusLabel(
-                                  selectedMember.accountStatus ||
-                                    (selectedMember.status === 'inactive' ? 'inactive' : 'active')
-                                )}
-                              </strong>
-                            </span>
-                            <span className="text-[10px]">
-                              Revenue is tracked separately from estimated lead value.
-                            </span>
+                          <div className="text-[11px] text-[#667085] pt-1">
+                            Account Status:{' '}
+                            <strong className="text-[#001735]">
+                              {getAccountStatusLabel(
+                                selectedMember.accountStatus ||
+                                  (selectedMember.status === 'inactive' ? 'inactive' : 'active')
+                              )}
+                            </strong>
                           </div>
                         </div>
 

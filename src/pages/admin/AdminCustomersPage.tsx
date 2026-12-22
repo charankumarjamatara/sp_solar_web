@@ -114,9 +114,8 @@ export const AdminCustomersPage: React.FC = () => {
     updateInstallation,
   } = useCustomers();
 
-  // Search & Filter state
+  // Search state
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | InstallationStatus>('all');
 
   // Detail Drawer state
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -169,23 +168,14 @@ export const AdminCustomersPage: React.FC = () => {
         }
       }
 
-      if (statusFilter !== 'all') {
-        // Match customer's primary system status or any linked installation status
-        const hasMatchingStatus =
-          customer.systemStatus === statusFilter ||
-          (customer.installations || []).some((inst) => inst.status === statusFilter);
-        if (!hasMatchingStatus) return false;
-      }
-
       return true;
     });
-  }, [customers, searchQuery, statusFilter]);
+  }, [customers, searchQuery]);
 
-  const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all';
+  const hasActiveFilters = searchQuery !== '';
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setStatusFilter('all');
   };
 
   // Live selected customer for detail drawer
@@ -511,47 +501,29 @@ export const AdminCustomersPage: React.FC = () => {
         }
       />
 
-      {/* Search & System Status Filter */}
+      {/* Search */}
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
-          <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name, phone, email, city, or address..."
-                aria-label="Search customers"
-                className="w-full h-9 pl-9 pr-8 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#667085] hover:text-[#001735] cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="w-full sm:w-48">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | InstallationStatus)}
-                aria-label="Filter by system status"
-                className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by name, phone, email, city, or address..."
+              aria-label="Search customers"
+              className="w-full h-9 pl-9 pr-8 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#667085] hover:text-[#001735] cursor-pointer"
+                aria-label="Clear search"
               >
-                <option value="all">All System Statuses</option>
-                {INSTALLATION_STATUS_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
@@ -674,17 +646,16 @@ export const AdminCustomersPage: React.FC = () => {
             </div>
 
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="hidden md:block">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr className="bg-[#F8F9FB] border-b border-[#EAECF0] text-xs font-semibold text-[#667085]">
-                    <th className="py-3.5 px-4">Customer</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Phone</th>
-                    <th className="py-3.5 px-3">City</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">System Capacity</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">System Status</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Tickets</th>
-                    <th className="py-3.5 px-4 text-right whitespace-nowrap">Action</th>
+                    <th className="py-3.5 px-4 w-[24%]">Customer</th>
+                    <th className="py-3.5 px-3 w-[18%] whitespace-nowrap">Phone</th>
+                    <th className="py-3.5 px-3 w-[16%]">City</th>
+                    <th className="py-3.5 px-3 w-[16%] whitespace-nowrap">System Capacity</th>
+                    <th className="py-3.5 px-3 w-[14%] whitespace-nowrap">Tickets</th>
+                    <th className="py-3.5 px-4 w-[12%] text-right whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -694,7 +665,7 @@ export const AdminCustomersPage: React.FC = () => {
                       onClick={() => setSelectedCustomerId(customer.id)}
                       className="hover:bg-[#F5F6F8]/70 transition-colors cursor-pointer group"
                     >
-                      <td className="py-3.5 px-4 font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-semibold text-[#001735] group-hover:text-[#C48E28] transition-colors truncate">
                         {customer.name}
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#475467] whitespace-nowrap">
@@ -705,9 +676,6 @@ export const AdminCustomersPage: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-3 text-xs font-semibold text-[#001735] whitespace-nowrap">
                         {customer.totalCapacityKw ? `${customer.totalCapacityKw} kW` : '—'}
-                      </td>
-                      <td className="py-3.5 px-3 whitespace-nowrap">
-                        {renderSystemStatusBadge(customer.systemStatus)}
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#001735] whitespace-nowrap">
                         {customer.totalTickets}

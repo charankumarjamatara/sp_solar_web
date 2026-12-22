@@ -11,11 +11,9 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import {
   UserPlus,
   CheckCircle2,
-  Clock,
   AlertTriangle,
   Search,
   Phone,
-  Mail,
   MapPin,
   Wrench,
   RotateCcw,
@@ -24,9 +22,7 @@ import {
   ExternalLink,
   Briefcase,
   AlertCircle,
-  Check,
   Star,
-  Calendar,
 } from 'lucide-react';
 import { useTickets } from '../../context/useTickets';
 import { useReports } from '../../context/useReports';
@@ -111,8 +107,6 @@ export const AdminTechniciansPage: React.FC = () => {
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | TechnicianAvailability>('all');
-  const [serviceAreaFilter, setServiceAreaFilter] = useState<string>('all');
   const [specializationFilter, setSpecializationFilter] = useState<string>('all');
 
   // Drawer & Modal states
@@ -184,16 +178,6 @@ export const AdminTechniciansPage: React.FC = () => {
         }
       }
 
-      // Filter by availability
-      if (availabilityFilter !== 'all' && tech.status !== availabilityFilter) {
-        return false;
-      }
-
-      // Filter by service area
-      if (serviceAreaFilter !== 'all' && tech.zone !== serviceAreaFilter) {
-        return false;
-      }
-
       // Filter by specialization
       if (
         specializationFilter !== 'all' &&
@@ -204,18 +188,12 @@ export const AdminTechniciansPage: React.FC = () => {
 
       return true;
     });
-  }, [technicians, searchQuery, availabilityFilter, serviceAreaFilter, specializationFilter]);
+  }, [technicians, searchQuery, specializationFilter]);
 
-  const hasActiveFilters =
-    searchQuery !== '' ||
-    availabilityFilter !== 'all' ||
-    serviceAreaFilter !== 'all' ||
-    specializationFilter !== 'all';
+  const hasActiveFilters = searchQuery !== '' || specializationFilter !== 'all';
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setAvailabilityFilter('all');
-    setServiceAreaFilter('all');
     setSpecializationFilter('all');
   };
 
@@ -225,12 +203,26 @@ export const AdminTechniciansPage: React.FC = () => {
     return technicians.find((t) => t.id === selectedTechnician.id) || selectedTechnician;
   }, [technicians, selectedTechnician]);
 
-  // Tickets assigned to currently selected technician
+  // Tickets assigned to currently selected technician, sorted by lifecycle order:
+  // Assigned -> In Progress -> Awaiting Review -> Resolved
   const technicianTickets = useMemo(() => {
     if (!activeSelectedTechnician) return [];
+    const statusOrder: Record<string, number> = {
+      assigned: 0,
+      in_progress: 1,
+      awaiting_review: 2,
+      resolved: 3,
+      closed: 4,
+      open: 5,
+    };
     return tickets
       .filter((t) => t.assignedTechnician === activeSelectedTechnician.name)
-      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      .sort((a, b) => {
+        const orderA = statusOrder[a.status] ?? 99;
+        const orderB = statusOrder[b.status] ?? 99;
+        if (orderA !== orderB) return orderA - orderB;
+        return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      });
   }, [tickets, activeSelectedTechnician]);
 
   // Live workload breakdown (closed tickets are never counted as active)
@@ -508,22 +500,6 @@ export const AdminTechniciansPage: React.FC = () => {
               )}
             </div>
 
-            {/* Availability Filter */}
-            <div className="w-full sm:w-40">
-              <select
-                value={availabilityFilter}
-                onChange={(e) => setAvailabilityFilter(e.target.value as 'all' | TechnicianAvailability)}
-                aria-label="Filter by availability"
-                className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-              >
-                <option value="all">All Availability</option>
-                <option value="available">Available</option>
-                <option value="on_site">On Site</option>
-                <option value="busy">Busy</option>
-                <option value="unavailable">Off Duty</option>
-              </select>
-            </div>
-
             {/* Specialization Filter */}
             {specializationOptions.length > 0 && (
               <div className="w-full sm:w-48">
@@ -542,23 +518,6 @@ export const AdminTechniciansPage: React.FC = () => {
                 </select>
               </div>
             )}
-
-            {/* Service Area Filter */}
-            <div className="w-full sm:w-52">
-              <select
-                value={serviceAreaFilter}
-                onChange={(e) => setServiceAreaFilter(e.target.value)}
-                aria-label="Filter by service area"
-                className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-              >
-                <option value="all">All Service Areas</option>
-                {SERVICE_AREAS.map((zone) => (
-                  <option key={zone} value={zone}>
-                    {zone}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           {/* Reset Filters & Results Count */}
@@ -723,14 +682,13 @@ export const AdminTechniciansPage: React.FC = () => {
 
             {/* Desktop Table */}
             <div className="hidden md:block">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse table-fixed">
                 <thead>
                   <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-xs font-semibold text-[#667085]">
-                    <th className="py-3.5 px-4">Technician</th>
-                    <th className="py-3.5 px-4">Specialization</th>
-                    <th className="py-3.5 px-3 whitespace-nowrap">Workload</th>
-                    <th className="py-3.5 px-3">Availability</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
+                    <th className="py-3.5 px-4 w-[28%]">Technician</th>
+                    <th className="py-3.5 px-4 w-[26%]">Contact No.</th>
+                    <th className="py-3.5 px-3 w-[24%] whitespace-nowrap">Assigned Tickets</th>
+                    <th className="py-3.5 px-4 w-[22%] text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F0F2F5] text-[13px] text-[#001735]">
@@ -751,26 +709,17 @@ export const AdminTechniciansPage: React.FC = () => {
                           </div>
                         </td>
 
-                        {/* Specialization */}
-                        <td className="py-3.5 px-4">
-                          <div
-                            className="text-xs text-[#475467] truncate max-w-[220px]"
-                            title={tech.specialization || (tech.skills || []).join(', ')}
-                          >
-                            {tech.specialization || (tech.skills?.length ? tech.skills.join(', ') : '—')}
-                          </div>
+                        {/* Contact No. */}
+                        <td className="py-3.5 px-4 text-xs text-[#475467] whitespace-nowrap">
+                          {tech.phone}
                         </td>
 
-                        {/* Active Jobs / Max Capacity */}
+                        {/* Assigned Tickets (active = total minus resolved/closed) */}
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          <span className="text-xs font-medium text-[#001735]">
-                            {tech.activeTicketsCount} / {tech.maxCapacity ?? '—'} jobs
+                          <span className="text-xs font-semibold text-[#001735]">
+                            {tech.activeTicketsCount}{' '}
+                            {tech.activeTicketsCount === 1 ? 'ticket' : 'tickets'}
                           </span>
-                        </td>
-
-                        {/* Availability Badge */}
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          {renderAvailabilityBadge(tech.status)}
                         </td>
 
                         {/* Action */}
@@ -827,8 +776,8 @@ export const AdminTechniciansPage: React.FC = () => {
                       {activeSelectedTechnician.id}
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#98A2B3] flex items-center gap-1 mt-0.5">
-                    <MapPin className="w-3 h-3 text-[#DDA746]" /> {activeSelectedTechnician.zone}
+                  <p className="text-xs text-[#98A2B3] mt-0.5">
+                    {activeSelectedTechnician.zone}
                   </p>
                 </div>
               </div>
@@ -854,9 +803,8 @@ export const AdminTechniciansPage: React.FC = () => {
                     <span className="text-[#667085] text-[11px] block">Contact Number</span>
                     <a
                       href={`tel:${activeSelectedTechnician.phone}`}
-                      className="font-medium text-[#001735] hover:text-[#DDA746] flex items-center gap-1 mt-0.5"
+                      className="font-medium text-[#001735] hover:text-[#DDA746] block mt-0.5"
                     >
-                      <Phone className="w-3.5 h-3.5 text-[#98A2B3]" />
                       {activeSelectedTechnician.phone}
                     </a>
                   </div>
@@ -864,9 +812,8 @@ export const AdminTechniciansPage: React.FC = () => {
                     <span className="text-[#667085] text-[11px] block">Email Address</span>
                     <a
                       href={`mailto:${activeSelectedTechnician.email || 'tech@spsolar.in'}`}
-                      className="font-medium text-[#001735] hover:text-[#DDA746] flex items-center gap-1 mt-0.5 truncate"
+                      className="font-medium text-[#001735] hover:text-[#DDA746] block mt-0.5 truncate"
                     >
-                      <Mail className="w-3.5 h-3.5 text-[#98A2B3]" />
                       {activeSelectedTechnician.email || `${activeSelectedTechnician.name.toLowerCase().replace(/\s+/g, '.')}@spsolar.in`}
                     </a>
                   </div>
@@ -878,28 +825,9 @@ export const AdminTechniciansPage: React.FC = () => {
                   </div>
                   <div>
                     <span className="text-[#667085] text-[11px] block">Joined Date</span>
-                    <span className="font-medium text-[#001735] flex items-center gap-1 mt-0.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#98A2B3]" />
+                    <span className="font-medium text-[#001735] block mt-0.5">
                       {activeSelectedTechnician.joinedAt
                         ? formatDate(activeSelectedTechnician.joinedAt)
-                        : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#667085] text-[11px] block">Rating</span>
-                    <span className="font-medium text-[#001735] flex items-center gap-1 mt-0.5">
-                      <Star className="w-3.5 h-3.5 text-[#DDA746]" />
-                      {activeSelectedTechnician.rating != null
-                        ? `${activeSelectedTechnician.rating.toFixed(1)} / 5.0`
-                        : '—'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-[#667085] text-[11px] block">Avg Resolution Time</span>
-                    <span className="font-medium text-[#001735] flex items-center gap-1 mt-0.5">
-                      <Clock className="w-3.5 h-3.5 text-[#98A2B3]" />
-                      {activeSelectedTechnician.avgResolutionHours != null
-                        ? `${activeSelectedTechnician.avgResolutionHours} hours`
                         : '—'}
                     </span>
                   </div>
@@ -913,9 +841,8 @@ export const AdminTechniciansPage: React.FC = () => {
                     {(activeSelectedTechnician.skills || ['Solar Panel', 'Inverter']).map((skill) => (
                       <span
                         key={skill}
-                        className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-[#E4E7EC] text-[#344054] flex items-center gap-1"
+                        className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white border border-[#E4E7EC] text-[#344054]"
                       >
-                        <Wrench className="w-3 h-3 text-[#DDA746]" />
                         {skill}
                       </span>
                     ))}
@@ -923,13 +850,10 @@ export const AdminTechniciansPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Availability & Workload Status */}
+              {/* Workload Status */}
               <div className="bg-white rounded-xl p-4 border border-[#E4E7EC] space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs font-semibold text-[#001735] uppercase tracking-wider">
-                    Availability & Workload
-                  </div>
-                  <div>{renderAvailabilityBadge(activeSelectedTechnician.status)}</div>
+                <div className="text-xs font-semibold text-[#001735] uppercase tracking-wider">
+                  Workload
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-[#667085]">
@@ -975,81 +899,12 @@ export const AdminTechniciansPage: React.FC = () => {
                     <div className="text-[10px] text-[#667085] mt-0.5">Completed</div>
                   </div>
                 </div>
-
-                {/* Availability Action Buttons */}
-                <div className="pt-2">
-                  <span className="text-xs font-medium text-[#344054] block mb-2">
-                    Update Availability Status:
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleRequestAvailabilityChange(activeSelectedTechnician, 'available')
-                      }
-                      className={cn(
-                        'py-2 px-2.5 text-xs font-semibold rounded-lg border flex items-center justify-center gap-1 transition-all cursor-pointer',
-                        activeSelectedTechnician.status === 'available'
-                          ? 'bg-[#ECFDF3] border-[#027A48] text-[#027A48] shadow-xs'
-                          : 'border-[#E4E7EC] text-[#475467] hover:border-[#027A48]/50 hover:bg-[#F9FAFB]'
-                      )}
-                    >
-                      <Check className="w-3.5 h-3.5" /> Available
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleRequestAvailabilityChange(activeSelectedTechnician, 'on_site')
-                      }
-                      className={cn(
-                        'py-2 px-2.5 text-xs font-semibold rounded-lg border flex items-center justify-center gap-1 transition-all cursor-pointer',
-                        activeSelectedTechnician.status === 'on_site'
-                          ? 'bg-[#EFF8FF] border-[#175CD3] text-[#175CD3] shadow-xs'
-                          : 'border-[#E4E7EC] text-[#475467] hover:border-[#175CD3]/50 hover:bg-[#F9FAFB]'
-                      )}
-                    >
-                      <MapPin className="w-3.5 h-3.5" /> On Site
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleRequestAvailabilityChange(activeSelectedTechnician, 'busy')
-                      }
-                      className={cn(
-                        'py-2 px-2.5 text-xs font-semibold rounded-lg border flex items-center justify-center gap-1 transition-all cursor-pointer',
-                        activeSelectedTechnician.status === 'busy'
-                          ? 'bg-[#FFFAEB] border-[#DDA746] text-[#B54708] shadow-xs'
-                          : 'border-[#E4E7EC] text-[#475467] hover:border-[#DDA746]/50 hover:bg-[#F9FAFB]'
-                      )}
-                    >
-                      <Clock className="w-3.5 h-3.5" /> Busy
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleRequestAvailabilityChange(activeSelectedTechnician, 'unavailable')
-                      }
-                      className={cn(
-                        'py-2 px-2.5 text-xs font-semibold rounded-lg border flex items-center justify-center gap-1 transition-all cursor-pointer',
-                        activeSelectedTechnician.status === 'unavailable'
-                          ? 'bg-[#F2F4F7] border-[#667085] text-[#344054] shadow-xs'
-                          : 'border-[#E4E7EC] text-[#475467] hover:border-[#667085]/50 hover:bg-[#F9FAFB]'
-                      )}
-                    >
-                      <X className="w-3.5 h-3.5" /> Off Duty
-                    </button>
-                  </div>
-                </div>
               </div>
 
               {/* Assigned Tickets Section */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-semibold text-[#001735] uppercase tracking-wider flex items-center gap-2">
-                    <Briefcase className="w-3.5 h-3.5 text-[#DDA746]" />
+                  <div className="text-xs font-semibold text-[#001735] uppercase tracking-wider">
                     Assigned Tickets ({technicianTickets.length})
                   </div>
                   <span className="text-[11px] text-[#667085]">
@@ -1069,21 +924,7 @@ export const AdminTechniciansPage: React.FC = () => {
                         className="p-3.5 rounded-xl border border-[#E4E7EC] bg-white hover:border-[#DDA746] transition-all text-xs space-y-2 shadow-2xs"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#001735]">{ticket.ticketNumber}</span>
-                            <Badge
-                              variant={
-                                ticket.priority === 'urgent'
-                                  ? 'danger'
-                                  : ticket.priority === 'high'
-                                  ? 'gold'
-                                  : 'neutral'
-                              }
-                              size="sm"
-                            >
-                              {ticket.priority}
-                            </Badge>
-                          </div>
+                          <span className="font-bold text-[#001735]">{ticket.ticketNumber}</span>
                           <Badge
                             variant={
                               ticket.status === 'resolved'
@@ -1191,13 +1032,7 @@ export const AdminTechniciansPage: React.FC = () => {
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-4 border-t border-[#E4E7EC] bg-[#F7F8FA] flex items-center justify-between shrink-0">
-              <span className="text-xs text-[#667085]">
-                Availability:{' '}
-                <strong className="text-[#172033]">
-                  {getAvailabilityLabel(activeSelectedTechnician.status)}
-                </strong>
-              </span>
+            <div className="p-4 border-t border-[#E4E7EC] bg-[#F7F8FA] flex items-center justify-end shrink-0">
               <Button
                 variant="outline"
                 size="sm"

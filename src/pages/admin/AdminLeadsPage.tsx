@@ -30,7 +30,6 @@ import {
   Plus,
   Edit2,
   ExternalLink,
-  ClipboardList,
   IndianRupee,
 } from 'lucide-react';
 import { useLeads } from '../../context/useLeads';
@@ -114,7 +113,6 @@ export const AdminLeadsPage: React.FC = () => {
     updateLeadStatus,
     addLeadActivity,
     updateLeadFollowUp,
-    addLeadFeedback,
   } = useLeads();
   const { salespeople } = useTeam();
 
@@ -131,8 +129,6 @@ export const AdminLeadsPage: React.FC = () => {
   const [lostReasonModalLead, setLostReasonModalLead] = useState<Lead | null>(null);
   const [lostReasonInput, setLostReasonInput] = useState('');
   const [newNoteInput, setNewNoteInput] = useState('');
-  const [adminFeedbackInput, setAdminFeedbackInput] = useState('');
-  const [adminFeedbackError, setAdminFeedbackError] = useState('');
   const [editFollowUpDate, setEditFollowUpDate] = useState<string>('');
   const [isEditingFollowUp, setIsEditingFollowUp] = useState(false);
 
@@ -527,27 +523,6 @@ export const AdminLeadsPage: React.FC = () => {
     showNotification('success', `Follow-up date scheduled for ${formatDate(editFollowUpDate)}.`);
   };
 
-  const handleAddAdminFeedback = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeSelectedLead) return;
-    if (!adminFeedbackInput.trim()) {
-      setAdminFeedbackError('Please enter feedback or instructions before submitting.');
-      return;
-    }
-    const result = addLeadFeedback(
-      activeSelectedLead.id,
-      adminFeedbackInput.trim(),
-      'Rajesh Sharma (Admin)'
-    );
-    if (result.success) {
-      showNotification('success', result.message);
-      setAdminFeedbackInput('');
-      setAdminFeedbackError('');
-    } else {
-      setAdminFeedbackError(result.message);
-    }
-  };
-
   // 5. CSV Export
   const handleExportCSV = () => {
     const headers = [
@@ -752,7 +727,7 @@ export const AdminLeadsPage: React.FC = () => {
           </div>
 
           {/* Status Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | LeadStatus)}
@@ -768,25 +743,8 @@ export const AdminLeadsPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Source Filter */}
-          <div className="lg:col-span-2">
-            <select
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              aria-label="Filter by Lead Source"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Sources</option>
-              {availableSources.map((src) => (
-                <option key={src} value={src}>
-                  {src}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Salesperson Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <select
               value={salespersonFilter}
               onChange={(e) => setSalespersonFilter(e.target.value)}
@@ -945,7 +903,7 @@ export const AdminLeadsPage: React.FC = () => {
                   <tr className="border-b border-[#EAECF0] bg-[#F8F9FB] text-xs font-semibold text-[#667085]">
                     <th className="py-3.5 px-4 whitespace-nowrap">Lead ID</th>
                     <th className="py-3.5 px-3">Customer</th>
-                    <th className="py-3.5 px-3">Location</th>
+                    <th className="py-3.5 px-3 whitespace-nowrap">Contact No.</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">System Capacity</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Status</th>
                     <th className="py-3.5 px-3 whitespace-nowrap">Salesperson</th>
@@ -973,10 +931,10 @@ export const AdminLeadsPage: React.FC = () => {
                         </div>
                       </td>
 
-                      {/* Location */}
-                      <td className="py-3.5 px-3">
-                        <span className="text-xs text-[#475467] truncate max-w-[170px] block" title={lead.location}>
-                          {lead.location}
+                      {/* Contact No. */}
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <span className="text-xs text-[#475467]">
+                          {lead.contactNumber}
                         </span>
                       </td>
 
@@ -1339,101 +1297,6 @@ export const AdminLeadsPage: React.FC = () => {
                     <div className="p-3 rounded-xl bg-[#F5F6F8] border border-[#EAECF0] text-xs text-[#475467] leading-relaxed">
                       {activeSelectedLead.additionalRemarks}
                     </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Structured Admin Feedback & Salesperson Replies */}
-              <div className="bg-white rounded-2xl p-4 border border-[#EAECF0] space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-[#001735] flex items-center gap-1.5">
-                    <ClipboardList className="w-3.5 h-3.5 text-[#DDA746]" />
-                    Admin Feedback & Salesperson Replies (
-                    {activeSelectedLead.adminFeedback?.length || 0})
-                  </div>
-                </div>
-                <p className="text-[11px] text-[#667085]">
-                  Add structured instructions for the assigned salesperson. Replies submitted from the mobile app appear beneath each feedback entry.
-                </p>
-
-                <form onSubmit={handleAddAdminFeedback} className="space-y-2">
-                  <textarea
-                    rows={2}
-                    value={adminFeedbackInput}
-                    onChange={(e) => {
-                      setAdminFeedbackInput(e.target.value);
-                      if (adminFeedbackError) setAdminFeedbackError('');
-                    }}
-                    placeholder="Write feedback or follow-up instructions for the salesperson..."
-                    className={cn(
-                      'w-full px-3 py-2 text-xs bg-white border rounded-xl text-[#001735] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746]',
-                      adminFeedbackError ? 'border-[#F04438]' : 'border-[#EAECF0]'
-                    )}
-                  />
-                  {adminFeedbackError && (
-                    <p className="text-[11px] text-[#F04438] font-medium">{adminFeedbackError}</p>
-                  )}
-                  <div className="flex justify-end">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="sm"
-                      disabled={!adminFeedbackInput.trim()}
-                      icon={<PlusCircle className="w-3.5 h-3.5" />}
-                    >
-                      Add Feedback
-                    </Button>
-                  </div>
-                </form>
-
-                {!activeSelectedLead.adminFeedback ||
-                activeSelectedLead.adminFeedback.length === 0 ? (
-                  <div className="p-4 rounded-xl border border-dashed border-[#EAECF0] bg-[#F5F6F8] text-center text-xs text-[#667085]">
-                    No admin feedback recorded for this lead yet.
-                  </div>
-                ) : (
-                  <div className="space-y-3 pt-1">
-                    {activeSelectedLead.adminFeedback.map((fb) => (
-                      <div
-                        key={fb.id}
-                        className="rounded-xl border border-[#EAECF0] overflow-hidden text-xs"
-                      >
-                        <div className="p-3 bg-[#F5F6F8] space-y-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#001735]">
-                              Admin Feedback
-                            </span>
-                            <span className="text-[10px] text-[#667085]">
-                              {formatDateTime(fb.createdAt)}
-                            </span>
-                          </div>
-                          <p className="text-[#172033] leading-relaxed">{fb.message}</p>
-                          <span className="text-[10px] text-[#667085] block">
-                            By {fb.adminName}
-                          </span>
-                        </div>
-
-                        <div className="p-3 bg-white border-t border-[#EAECF0] space-y-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0369A1]">
-                              Salesperson Reply
-                            </span>
-                            {fb.repliedAt && (
-                              <span className="text-[10px] text-[#667085]">
-                                {formatDateTime(fb.repliedAt)}
-                              </span>
-                            )}
-                          </div>
-                          {fb.salespersonReply ? (
-                            <p className="text-[#344054] leading-relaxed">{fb.salespersonReply}</p>
-                          ) : (
-                            <p className="text-[11px] text-[#98A2B3] italic">
-                              No reply yet from salesperson.
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
                   </div>
                 )}
               </div>

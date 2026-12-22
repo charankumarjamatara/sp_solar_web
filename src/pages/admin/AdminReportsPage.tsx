@@ -58,9 +58,8 @@ export const AdminReportsPage: React.FC = () => {
 
   // Search, filter, date selection, and sort state
   const [searchQuery, setSearchQuery] = useState('');
-  const [roleFilter, setRoleFilter] = useState<'all' | 'technician' | 'salesperson'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | ReportStatus>('all');
-  const [dateFilter, setDateFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('');
   const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc'>('date_desc');
 
   // Drawer & modal states
@@ -88,21 +87,18 @@ export const AdminReportsPage: React.FC = () => {
     }, 4500);
   };
 
-  // Distinct dates present in reports
-  const availableDates = useMemo(() => {
-    const set = new Set<string>();
-    reports.forEach((r) => {
-      if (r.date) set.add(r.date);
-    });
-    return Array.from(set).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-  }, [reports]);
+  // Only show technician daily reports (salespeople do not submit daily reports)
+  const technicianReports = useMemo(
+    () => reports.filter((r) => r.employeeRole === 'technician'),
+    [reports]
+  );
 
   // 1. Calculate Compact Summary Cards
-  // Period scope is based on dateFilter if chosen, or full dataset
+  // Period scope is based on dateFilter if chosen, or full technician dataset
   const periodReports = useMemo(() => {
-    if (dateFilter === 'all') return reports;
-    return reports.filter((r) => r.date === dateFilter);
-  }, [reports, dateFilter]);
+    if (!dateFilter) return technicianReports;
+    return technicianReports.filter((r) => r.date === dateFilter);
+  }, [technicianReports, dateFilter]);
 
   const totalReportsCount = periodReports.length;
   const pendingReviewCount = periodReports.filter((r) => r.status === 'submitted').length;
@@ -111,7 +107,7 @@ export const AdminReportsPage: React.FC = () => {
 
   // 2. Filter & Sort Reports for Table Display
   const filteredReports = useMemo(() => {
-    return reports
+    return technicianReports
       .filter((report) => {
         // Search by report ID, employee name, summary, related ticket ID, or customer name
         if (searchQuery.trim()) {
@@ -154,18 +150,13 @@ export const AdminReportsPage: React.FC = () => {
           }
         }
 
-        // Role filter
-        if (roleFilter !== 'all' && report.employeeRole !== roleFilter) {
-          return false;
-        }
-
         // Status filter
         if (statusFilter !== 'all' && report.status !== statusFilter) {
           return false;
         }
 
-        // Date filter
-        if (dateFilter !== 'all' && report.date !== dateFilter) {
+        // Date filter (exact YYYY-MM-DD from calendar picker)
+        if (dateFilter && report.date !== dateFilter) {
           return false;
         }
 
@@ -175,20 +166,18 @@ export const AdminReportsPage: React.FC = () => {
         const diff = new Date(b.date).getTime() - new Date(a.date).getTime();
         return sortBy === 'date_desc' ? diff : -diff;
       });
-  }, [reports, tickets, leads, searchQuery, roleFilter, statusFilter, dateFilter, sortBy]);
+  }, [technicianReports, tickets, leads, searchQuery, statusFilter, dateFilter, sortBy]);
 
   const hasActiveFilters =
     searchQuery !== '' ||
-    roleFilter !== 'all' ||
     statusFilter !== 'all' ||
-    dateFilter !== 'all' ||
+    dateFilter !== '' ||
     sortBy !== 'date_desc';
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setRoleFilter('all');
     setStatusFilter('all');
-    setDateFilter('all');
+    setDateFilter('');
     setSortBy('date_desc');
   };
 
@@ -339,7 +328,7 @@ export const AdminReportsPage: React.FC = () => {
       {/* Page Header */}
       <PageHeader
         title="Daily Reports"
-        description="Review daily work reports from your team"
+        description="Review daily work reports from technicians"
       />
 
       {/* 4 Compact Summary Cards */}
@@ -348,7 +337,7 @@ export const AdminReportsPage: React.FC = () => {
           title="Total Reports"
           value={totalReportsCount}
           subtitle={
-            dateFilter === 'all'
+            !dateFilter
               ? 'All reports submitted'
               : `Logged on ${formatDate(dateFilter)}`
           }
@@ -378,13 +367,13 @@ export const AdminReportsPage: React.FC = () => {
       <Card className="p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
           {/* Search Input */}
-          <div className="sm:col-span-2 lg:col-span-4 relative">
+          <div className="sm:col-span-2 lg:col-span-5 relative">
             <Search className="w-4 h-4 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search report ID, employee, ticket, or customer..."
+              placeholder="Search report ID, technician, ticket, or customer..."
               aria-label="Search reports"
               className="w-full h-9 pl-9 pr-8 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
             />
@@ -400,35 +389,29 @@ export const AdminReportsPage: React.FC = () => {
             )}
           </div>
 
-          {/* Date Filter */}
-          <div className="lg:col-span-2">
-            <select
+          {/* Calendar Date Picker */}
+          <div className="lg:col-span-3 relative">
+            <input
+              type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               aria-label="Filter by Report Date"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Dates</option>
-              {availableDates.map((d) => (
-                <option key={d} value={d}>
-                  {formatDate(d)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Role Filter */}
-          <div className="lg:col-span-2">
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as 'all' | 'technician' | 'salesperson')}
-              aria-label="Filter by Employee Role"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Roles</option>
-              <option value="technician">Technician</option>
-              <option value="salesperson">Salesperson</option>
-            </select>
+              className={cn(
+                'w-full h-9 px-3 text-xs bg-white hover:bg-[#F8FAFC] focus:bg-white border border-[#E4E7EC] hover:border-[#CBD5E1] rounded-xl text-[#001735] font-medium shadow-[0_1px_2px_rgba(0,23,53,0.04)] focus:outline-none focus:border-[#DDA746] focus:ring-2 focus:ring-[#DDA746]/20 transition-all',
+                dateFilter && 'pr-8'
+              )}
+            />
+            {dateFilter && (
+              <button
+                type="button"
+                onClick={() => setDateFilter('')}
+                className="absolute right-8 top-1/2 -translate-y-1/2 p-0.5 text-[#667085] hover:text-[#001735] cursor-pointer"
+                aria-label="Clear date filter"
+                title="Clear date"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           {/* Status Filter */}
@@ -437,7 +420,7 @@ export const AdminReportsPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | ReportStatus)}
               aria-label="Filter by Report Status"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white border border-[#EAECF0] rounded-xl text-[#001735]"
             >
               <option value="all">All Statuses</option>
               <option value="submitted">Submitted</option>
@@ -452,7 +435,7 @@ export const AdminReportsPage: React.FC = () => {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort reports"
-              className="w-full h-9 px-3 text-xs bg-[#F5F6F8] hover:bg-white focus:bg-white border border-[#EAECF0] rounded-xl text-[#001735] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
+              className="w-full h-9 px-3 text-xs bg-white border border-[#EAECF0] rounded-xl text-[#001735]"
             >
               <option value="date_desc">Newest First</option>
               <option value="date_asc">Oldest First</option>
@@ -464,7 +447,7 @@ export const AdminReportsPage: React.FC = () => {
         <div className="flex items-center justify-between text-xs text-[#667085] pt-2 border-t border-[#F0F2F5]">
           <span>
             Showing <strong className="text-[#001735]">{filteredReports.length}</strong> of{' '}
-            {reports.length} reports
+            {technicianReports.length} reports
           </span>
           {hasActiveFilters && (
             <button

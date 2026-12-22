@@ -64,9 +64,6 @@ export const AdminTicketsPage: React.FC = () => {
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [selectedPriority, setSelectedPriority] = useState<string>('all');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedTechnician, setSelectedTechnician] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'date_desc' | 'date_asc' | 'id_desc' | 'id_asc'>('date_desc');
 
   // UI state for modals and side drawer (ID-based so drawer always reflects live state)
@@ -149,27 +146,6 @@ export const AdminTicketsPage: React.FC = () => {
         return false;
       }
 
-      // Priority filter
-      if (selectedPriority !== 'all' && ticket.priority !== selectedPriority) {
-        return false;
-      }
-
-      // Category filter
-      if (selectedCategory !== 'all' && ticket.category !== selectedCategory) {
-        return false;
-      }
-
-      // Technician filter
-      if (selectedTechnician !== 'all') {
-        if (selectedTechnician === 'unassigned') {
-          if (ticket.assignedTechnician && ticket.assignedTechnician !== 'Unassigned') {
-            return false;
-          }
-        } else if (ticket.assignedTechnician !== selectedTechnician) {
-          return false;
-        }
-      }
-
       return true;
     }).sort((a, b) => {
       if (sortBy === 'date_desc') {
@@ -186,22 +162,16 @@ export const AdminTicketsPage: React.FC = () => {
       }
       return 0;
     });
-  }, [tickets, searchQuery, selectedStatus, selectedPriority, selectedCategory, selectedTechnician, sortBy]);
+  }, [tickets, searchQuery, selectedStatus, sortBy]);
 
   const hasActiveFilters =
     searchQuery !== '' ||
     selectedStatus !== 'all' ||
-    selectedPriority !== 'all' ||
-    selectedCategory !== 'all' ||
-    selectedTechnician !== 'all' ||
     sortBy !== 'date_desc';
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedStatus('all');
-    setSelectedPriority('all');
-    setSelectedCategory('all');
-    setSelectedTechnician('all');
     setSortBy('date_desc');
   };
 
@@ -410,11 +380,11 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Focused Filter Bar (Search, Status, Priority, Technician, Sort) */}
+      {/* 2. Focused Filter Bar (Search, Status, Sort) */}
       <div className="bg-white rounded-2xl border border-[#EAECF0] p-4 shadow-[0_2px_12px_rgba(0,23,53,0.045)] space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
           {/* Search Field */}
-          <div className="sm:col-span-2 lg:col-span-3 relative">
+          <div className="sm:col-span-2 lg:col-span-6 relative">
             <Search className="w-4 h-4 text-[#667085] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -436,7 +406,7 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Status Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
@@ -453,58 +423,8 @@ export const AdminTicketsPage: React.FC = () => {
             </select>
           </div>
 
-          {/* Category Filter */}
-          <div className="lg:col-span-2">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              aria-label="Filter by category"
-              className="w-full h-9 bg-[#F5F6F8] hover:bg-white focus:bg-white text-xs text-[#001735] px-3 rounded-xl border border-[#EAECF0] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Categories</option>
-              <option value="Solar Panel">Solar Panel</option>
-              <option value="Inverter">Inverter</option>
-              <option value="Battery">Battery</option>
-              <option value="Monitoring System">Monitoring System</option>
-            </select>
-          </div>
-
-          {/* Priority Filter */}
-          <div className="lg:col-span-1">
-            <select
-              value={selectedPriority}
-              onChange={(e) => setSelectedPriority(e.target.value)}
-              aria-label="Filter by priority"
-              className="w-full h-9 bg-[#F5F6F8] hover:bg-white focus:bg-white text-xs text-[#001735] px-2 rounded-xl border border-[#EAECF0] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">Priority</option>
-              <option value="urgent">Urgent</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-
-          {/* Technician Filter */}
-          <div className="lg:col-span-2">
-            <select
-              value={selectedTechnician}
-              onChange={(e) => setSelectedTechnician(e.target.value)}
-              aria-label="Filter by technician"
-              className="w-full h-9 bg-[#F5F6F8] hover:bg-white focus:bg-white text-xs text-[#001735] px-3 rounded-xl border border-[#EAECF0] focus:outline-none focus:border-[#DDA746] focus:ring-1 focus:ring-[#DDA746] transition-all"
-            >
-              <option value="all">All Technicians</option>
-              <option value="unassigned">Unassigned Only</option>
-              {technicians.map((t) => (
-                <option key={t.id} value={t.name}>
-                  {t.name} ({t.activeTicketsCount})
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Sort Selector */}
-          <div className="lg:col-span-2 relative">
+          <div className="lg:col-span-3 relative">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
