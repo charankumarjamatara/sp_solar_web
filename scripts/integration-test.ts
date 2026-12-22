@@ -98,9 +98,9 @@ assert(ticketsState.find(t => t.id === assignedTicketId)?.status === 'in_progres
 
 // 3.5 Technician submits repair work
 const evidence = {
-  diagnosis: 'Cracked microinverter casing causing ground fault error.',
-  workSummary: 'Replaced unit with OEM 800W microinverter and sealed conduit.',
-  partsReplaced: ['Microinverter MI-800', 'UV Conduit Clamp'],
+  diagnosisNotes: 'Cracked microinverter casing causing ground fault error.',
+  repairNotes: 'Replaced unit with OEM 800W microinverter and sealed conduit.',
+  partsReplaced: 'Microinverter MI-800, UV Conduit Clamp',
   beforeImages: ['blob:preview-before-1'],
   afterImages: ['blob:preview-after-1'],
 };
@@ -118,7 +118,7 @@ ticketsState = ticketsState.map(t => {
 });
 const awaitingTicket = ticketsState.find(t => t.id === assignedTicketId);
 assert(awaitingTicket?.status === 'awaiting_review', 'Work submitted: status is awaiting_review');
-assert(awaitingTicket?.repairEvidence?.diagnosis === evidence.diagnosis, 'Repair evidence preserved on ticket');
+assert(awaitingTicket?.repairEvidence?.diagnosisNotes === evidence.diagnosisNotes, 'Repair evidence preserved on ticket');
 
 // 3.6 Admin approves repair work
 ticketsState = ticketsState.map(t => {
